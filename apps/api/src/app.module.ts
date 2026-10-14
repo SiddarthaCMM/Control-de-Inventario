@@ -9,11 +9,13 @@ import configuration from './config/configuration';
 import validationSchema from './config/validation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { RequestIdInterceptor } from './common/interceptors/request-id.interceptor';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '../prisma/prisma.module'; 
 import { AuthModule } from './auth/auth.module';
 import { SeedModule } from './seed/seed.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { ProductsModule } from './products/products.module';
+import { IdempotencyModule } from './idempotency/idempotency.module';
+import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor'; 
 
 @Module({
   imports: [
@@ -26,7 +28,6 @@ import { ProductsModule } from './products/products.module';
         abortEarly: false,
       },
     }),
-    // Configuración de Throttler: 100 peticiones por minuto globales
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
@@ -37,6 +38,7 @@ import { ProductsModule } from './products/products.module';
     AuthModule,
     SeedModule,
     ProductsModule,
+    IdempotencyModule,
   ],
   controllers: [AppController],
   providers: [
@@ -50,6 +52,10 @@ import { ProductsModule } from './products/products.module';
       useClass: RequestIdInterceptor,
     },
     {
+      provide: APP_INTERCEPTOR,
+      useClass: IdempotencyInterceptor,
+    },
+    {
       provide: APP_PIPE,
       useValue: new ValidationPipe({
         whitelist: true,
@@ -57,12 +63,10 @@ import { ProductsModule } from './products/products.module';
         transform: true,
       }),
     },
-    // Guard global de autenticación
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
     },
-    // Guard global de límite de peticiones
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

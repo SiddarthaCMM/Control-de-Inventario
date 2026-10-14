@@ -88,3 +88,19 @@ model ProductCode {
   @@index([productId])
   @@map("product_codes")
 }
+
+model IdempotencyKey {
+  key            String   
+  actorId        String   
+  operation      String   
+  requestHash    String   
+  responseStatus Int      
+  responseBody   Json     
+  resourceId     String?  
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+
+  @@id([key, actorId, operation]) // Llave compuesta
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
