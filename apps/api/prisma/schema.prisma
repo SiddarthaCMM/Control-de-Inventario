@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL") // Necesario para migraciones en Neon
+}
+
+// API-04: Convenciones del modelo y ubicación predeterminada
+model Location {
+  id        String   @id @default(uuid())
+  name      String
+  type      String   @default("ALMACEN")
+  parentId  String?
+  code      String   @unique
+  status    String   @default("ACTIVE")
+  parent    Location? @relation("LocationTree", fields: [parentId], references: [id])
+  children  Location[] @relation("LocationTree")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+  @@map("locations")
+}
+
+// API-05: Modelo de usuarios para el login (lo usaremos pronto)
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  role         String    @default("OPERATOR")
+  status       String    @default("ACTIVE")
+  lastLoginAt  DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("users")
+}

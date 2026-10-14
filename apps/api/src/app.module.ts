@@ -8,18 +8,20 @@ import configuration from './config/configuration';
 import validationSchema from './config/validation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { RequestIdInterceptor } from './common/interceptors/request-id.interceptor';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],
-      validationSchema: validationSchema as any,
+      validationSchema,
       validationOptions: {
         allowUnknown: true,
         abortEarly: false,
-      } as any,
+      },
     }),
+    PrismaModule,
   ],
   controllers: [AppController],
   providers: [
