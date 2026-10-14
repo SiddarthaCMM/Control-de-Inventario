@@ -15,6 +15,7 @@ export class SeedService implements OnModuleInit {
   async onModuleInit() {
     await this.ensureSuperadminExists();
     await this.ensureMainLocationExists();
+    await this.ensureCategoriesExist();
   }
 
   private async ensureSuperadminExists() {
@@ -50,5 +51,21 @@ export class SeedService implements OnModuleInit {
       },
     });
     this.logger.log(`Ubicación predeterminada '${code}' creada`);
+  }
+
+  private async ensureCategoriesExist() {
+    const count = await this.prisma.productCategory.count();
+    if (count > 0) return;
+
+    const categories = [
+      'Motor', 'Transmisión y cadena', 'Frenos', 'Suspensión y dirección', 
+      'Eléctrico y encendido', 'Filtros y lubricantes', 'Llantas y rines', 
+      'Carrocería y accesorios', 'Tornillería'
+    ];
+
+    await this.prisma.productCategory.createMany({
+      data: categories.map(name => ({ name, status: 'ACTIVE' })),
+    });
+    this.logger.log(`${categories.length} categorías de productos creadas`);
   }
 }

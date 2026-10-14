@@ -38,3 +38,53 @@ model User {
 
   @@map("users")
 }
+
+model ProductCategory {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  parentId  String?
+  status    String   @default("ACTIVE")
+  parent    ProductCategory? @relation("CategoryTree", fields: [parentId], references: [id])
+  children  ProductCategory[] @relation("CategoryTree")
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("product_categories")
+}
+
+model Product {
+  id             String   @id @default(uuid())
+  sku            String   @unique
+  name           String
+  brand          String?
+  partNumber     String?
+  categoryId     String
+  description    String?
+  status         String   @default("ACTIVE")
+  minStock       Int?
+  cost           Decimal? @db.Decimal(10, 2)
+  price          Decimal? @db.Decimal(10, 2)
+  warrantyMonths Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category ProductCategory @relation(fields: [categoryId], references: [id])
+  codes    ProductCode[]
+
+  @@index([categoryId])
+  @@map("products")
+}
+
+model ProductCode {
+  id        String @id @default(uuid())
+  productId String
+  value     String @unique
+  format    String?
+  kind      String @default("PRIMARY")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_codes")
+}
