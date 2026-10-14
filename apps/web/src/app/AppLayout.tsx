@@ -1,0 +1,64 @@
+import { AppShell, Burger, Group, NavLink, Text, Button, Box } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { IconLayoutDashboard, IconPackage, IconLogout } from '@tabler/icons-react';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useAuthStore } from '@/features/auth/authStore';
+import { apiClient } from '@/shared/api/api-client';
+
+export default function AppLayout() {
+  const [opened, { toggle }] = useDisclosure();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+
+  const handleLogout = async () => {
+    try { await apiClient.post('/auth/logout'); } catch (e) {}
+    clearAuth();
+    navigate('/login');
+  };
+
+  return (
+    <AppShell
+      header={{ height: 60 }}
+      navbar={{ width: 250, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      padding="md"
+    >
+      <AppShell.Header>
+        <Group h="100%" px="md" justify="space-between">
+          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+          <Text fw={700}>Refaccionaria Inventario</Text>
+          <Group>
+            <Text size="sm" c="dimmed" visibleFrom="sm">{user?.email}</Text>
+            <Button variant="subtle" color="red" size="xs" leftSection={<IconLogout size={14} />} onClick={handleLogout}>
+              Salir
+            </Button>
+          </Group>
+        </Group>
+      </AppShell.Header>
+
+      <AppShell.Navbar p="xs">
+        <AppShell.Section grow>
+          <NavLink
+            label="Dashboard"
+            color="blue"
+            leftSection={<IconLayoutDashboard size={16} stroke={1.5} />}
+            active={location.pathname === '/'}
+            onClick={() => navigate('/')}
+          />
+          <NavLink
+            label="Productos"
+            color="blue"
+            leftSection={<IconPackage size={16} stroke={1.5} />}
+            active={location.pathname.startsWith('/products')}
+            onClick={() => navigate('/products')}
+          />
+        </AppShell.Section>
+      </AppShell.Navbar>
+
+      <AppShell.Main>
+        <Outlet />
+      </AppShell.Main>
+    </AppShell>
+  );
+}

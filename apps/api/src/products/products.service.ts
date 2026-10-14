@@ -53,7 +53,7 @@ export class ProductsService {
     const [data, total] = await Promise.all([
       this.prisma.product.findMany({
         where,
-        include: { codes: true, category: true },
+        include: { codes: true, category: true, stock: true },
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' }
