@@ -1,12 +1,14 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { PrismaService } from './prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { Public } from './auth/public.decorator';
 
 @ApiTags('Health')
 @Controller()
 export class AppController {
   constructor(private readonly prisma: PrismaService) {}
 
+  @Public() // <- Agrega esto
   @ApiOperation({ summary: 'Verificar el estado del servidor y la base de datos' })
   @ApiResponse({ status: 200, description: 'El servidor está funcionando.' })
   @ApiResponse({ status: 503, description: 'No se pudo conectar a la BD.' })

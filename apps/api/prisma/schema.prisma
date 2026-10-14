@@ -25,16 +25,16 @@ model Location {
   @@map("locations")
 }
 
-// API-05: Modelo de usuarios para el login (lo usaremos pronto)
 model User {
-  id           String    @id @default(uuid())
-  email        String    @unique
-  passwordHash String
-  role         String    @default("OPERATOR")
-  status       String    @default("ACTIVE")
-  lastLoginAt  DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id               String    @id @default(uuid())
+  email            String    @unique
+  passwordHash     String
+  role             String    @default("OPERATOR")
+  status           String    @default("ACTIVE")
+  lastLoginAt      DateTime?
+  refreshTokenHash String?   // Guardamos el hash del refresh token para poder revocarlo
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@map("users")
 }
