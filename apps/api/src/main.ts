@@ -3,9 +3,17 @@ import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import express from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // API-15: Seguridad con Helmet
+  app.use(helmet());
+
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ limit: '2mb', extended: true }));
 
   // Configuración global de validación (coincide con API-01)
   app.useGlobalPipes(
@@ -21,6 +29,7 @@ async function bootstrap() {
     origin: process.env.CORS_ORIGINS?.split(',') || ['*'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     allowedHeaders: 'Content-Type, Accept, Authorization, Idempotency-Key, X-Request-Secret',
+    credentials: true,
   });
 
   // Configuración de Swagger

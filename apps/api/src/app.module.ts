@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE, APP_GUARD } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import configuration from './config/configuration';
@@ -10,6 +11,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { RequestIdInterceptor } from './common/interceptors/request-id.interceptor';
 import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
+import { SeedModule } from './seed/seed.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 
 @Module({
@@ -23,8 +25,16 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
         abortEarly: false,
       },
     }),
+    // Configuración de Throttler: 100 peticiones por minuto globales
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
     PrismaModule,
     AuthModule,
+    SeedModule,
   ],
   controllers: [AppController],
   providers: [
@@ -45,11 +55,15 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
         transform: true,
       }),
     },
-    // Aplica el JwtAuthGuard globalmente. 
-    // Para que una ruta sea pública, se le debe poner el decorador @Public()
+    // Guard global de autenticación
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // Guard global de límite de peticiones
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
   ],
 })

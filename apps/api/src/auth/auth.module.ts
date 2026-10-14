@@ -19,6 +19,6 @@ export class AuthModule implements OnModuleInit {
 
   // Al arrancar la API, nos aseguramos de que el superadmin exista
   async onModuleInit() {
-    await this.authService.ensureSuperadminExists();
+
   }
 }

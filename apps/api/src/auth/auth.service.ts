@@ -1,4 +1,4 @@
-import { Injectable, Logger, UnauthorizedException, ConflictException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
@@ -7,33 +7,12 @@ import { LoginDto } from '../common/dto/login.dto';
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
 
   constructor(
     private prisma: PrismaService,
     private jwt: JwtService,
     private config: ConfigService,
   ) {}
-
-  // Se ejecuta al arrancar la API para asegurar que el superadmin exista
-  async ensureSuperadminExists() {
-    const email = this.config.get<string>('SUPERADMIN_EMAIL')!;
-    const password = this.config.get<string>('SUPERADMIN_PASSWORD')!;
-
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing) return;
-
-    const hash = await argon2.hash(password);
-    await this.prisma.user.create({
-      data: {
-        email,
-        passwordHash: hash,
-        role: 'SUPERADMIN',
-        status: 'ACTIVE',
-      },
-    });
-    this.logger.log(`Superadmin creado automáticamente: ${email}`);
-  }
 
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
