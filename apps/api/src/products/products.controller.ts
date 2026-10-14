@@ -5,12 +5,16 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { MovementsService } from '../movements/movements.service';
 
 @ApiTags('Products')
 @ApiBearerAuth()
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly service: ProductsService) {}
+  constructor(
+    private readonly service: ProductsService,
+    private readonly movementsService: MovementsService
+  ) {}
 
   @Post()
   @Roles('ADMIN', 'SUPERADMIN')
@@ -68,5 +72,11 @@ export class ProductsController {
   @ApiOperation({ summary: 'Inactivar producto (Admin)' })
   inactivate(@Param('id') id: string) {
     return this.service.inactivate(id);
+  }
+
+  @Get(':id/stock')
+  @ApiOperation({ summary: 'Obtener existencias de un producto' })
+  getStock(@Param('id') id: string) {
+    return this.movementsService.getProductStock(id);
   }
 }

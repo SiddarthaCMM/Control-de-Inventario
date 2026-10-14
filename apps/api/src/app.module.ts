@@ -16,6 +16,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { ProductsModule } from './products/products.module';
 import { IdempotencyModule } from './idempotency/idempotency.module';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor'; 
+import { MovementsModule } from './movements/movements.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor';
     SeedModule,
     ProductsModule,
     IdempotencyModule,
+    MovementsModule,
   ],
   controllers: [AppController],
   providers: [
