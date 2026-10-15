@@ -5,7 +5,7 @@ import {
   CallHandler,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto'; 
 import { Request, Response } from 'express';
 
 @Injectable()
@@ -14,7 +14,8 @@ export class RequestIdInterceptor implements NestInterceptor {
     const req = context.switchToHttp().getRequest<Request>();
     const res = context.switchToHttp().getResponse<Response>();
 
-    const requestId = (req.headers['x-request-id'] as string) || uuidv4();
+    // Reemplaza uuidv4() por randomUUID()
+    const requestId = (req.headers['x-request-id'] as string) || randomUUID();
     
     req.headers['x-request-id'] = requestId;
     res.setHeader('X-Request-Id', requestId);
