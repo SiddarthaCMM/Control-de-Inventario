@@ -1,9 +1,11 @@
-import { Controller, Post, Body, Get, Param, Query, UseGuards, UseInterceptors, UploadedFile, BadRequestException, Res } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Query, UseGuards, UseInterceptors, UploadedFile, BadRequestException, Res, Patch, Headers, Req, UnauthorizedException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import type { Response } from 'express';
+import * as argon2 from 'argon2'; 
 import { DevicesService } from './devices.service';
 import { CreateDeviceRequestDto } from './dto/create-device-request.dto';
+import { ApproveDeviceDto } from './dto/approve-device.dto';
 import { Public } from '../auth/public.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -83,5 +85,85 @@ export class DevicesController {
     res.setHeader('Content-Type', photo.mime);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.send(photo.buffer);
+  }
+
+  @Patch('requests/:id/approval')
+  @ApiBearerAuth()
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Aprobar o rechazar solicitud (Admin)' })
+  async approveRequest(
+    @Param('id') id: string,
+    @Body() dto: ApproveDeviceDto,
+    @Req() req: any
+  ) {
+    const result = await this.service.approveRequest(id, dto, req.user.id);
+    
+    // Usamos 'in' para verificar si la propiedad 'device' existe en el resultado
+    if ('device' in result && result.device) {
+      return { success: true, message: 'Dispositivo aprobado. El dispositivo puede recoger su credencial.' };
+    }
+    return result;
+  }
+
+  @Public()
+  @Get('requests/:id/status')
+  @ApiOperation({ summary: 'Consultar estado de solicitud (Dispositivo)' })
+  async getStatus(
+    @Param('id') id: string,
+    @Headers('x-request-secret') secret: string
+  ) {
+    if (!secret) throw new UnauthorizedException('Falta el header X-Request-Secret');
+    return this.service.getDeviceStatus(id, secret);
+  }
+
+  @Post('credential/renew')
+  @ApiOperation({ summary: 'Renovar credencial (Dispositivo)' })
+  async renewCredential(@Req() req: any) {
+    // El dispositivo envía su credencial vieja en el header Authorization: Device <credential>
+    const authHeader = req.headers['authorization'];
+    if (!authHeader || !authHeader.startsWith('Device ')) throw new UnauthorizedException('Falta credencial');
+    const oldCredential = authHeader.split(' ')[1];
+    
+    // Buscamos el dispositivo por el hash (esto es lento sin un índice, pero para el reto sirve)
+    // En producción, el guard del dispositivo resolvería el ID y lo pasaría aquí.
+    const devices = await this.service.findAllDevices({ limit: 1000 });
+    let deviceId: string | null = null;
+    for (const d of devices.data) {
+      const matches = await argon2.verify(d.credentialHash, oldCredential);
+      if (matches) { deviceId = d.id; break; }
+    }
+    if (!deviceId) throw new UnauthorizedException('Credencial inválida');
+
+    return this.service.renewCredential(deviceId, oldCredential);
+  }
+
+  @Patch(':id/revoke')
+  @ApiBearerAuth()
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Revocar dispositivo (Admin)' })
+  revoke(@Param('id') id: string, @Req() req: any) {
+    return this.service.revokeDevice(id, req.user.id);
+  }
+
+  @Get()
+  @ApiBearerAuth()
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Listar dispositivos (Admin)' })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  findAllDevices(
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.findAllDevices({
+      status,
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 20
+    });
   }
 }

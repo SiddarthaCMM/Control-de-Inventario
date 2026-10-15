@@ -156,11 +156,36 @@ model DeviceRequest {
   photoSize         Int?
   requestSecretHash String
   status            String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  rejectionReason   String?
+  credentialDelivered Boolean @default(false) // <-- NUEVO
   createdAt         DateTime @default(now())
   resolvedAt        DateTime?
   resolvedById      String?
   resolvedBy        User?    @relation(fields: [resolvedById], references: [id])
+  device            Device?  // <-- NUEVO: Relación 1 a 1
 
   @@index([installationId, status])
   @@map("device_requests")
+}
+
+// Agrega el nuevo modelo:
+model Device {
+  id                  String   @id @default(uuid())
+  installationId      String   @unique
+  name                String
+  responsibleName     String
+  scopes              String[] // Array de strings
+  status              String   @default("ACTIVE") // ACTIVE, REVOKED
+  credentialHash      String
+  credentialExpiresAt DateTime
+  lastSeenAt          DateTime?
+  approvedById        String
+  approvedAt          DateTime @default(now())
+  revokedAt           DateTime?
+  revokedById         String?
+  requestId           String   @unique
+  request             DeviceRequest @relation(fields: [requestId], references: [id])
+
+  @@index([status])
+  @@map("devices")
 }
