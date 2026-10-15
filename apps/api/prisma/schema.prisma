@@ -355,3 +355,21 @@ model Alert {
   @@index([type, isRead])
   @@map("alerts")
 }
+
+// Agrega este modelo al final:
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorType String
+  actorId   String
+  action    String   // POST, PATCH, DELETE
+  entity    String   // /products, /movements, etc.
+  entityId  String?
+  summary   Json?    // Guardamos el body de la petición (sin secretos)
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([entity, createdAt])
+  @@map("audit_logs")
+}

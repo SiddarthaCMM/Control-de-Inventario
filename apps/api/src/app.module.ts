@@ -29,6 +29,8 @@ import { BusinessRulesModule } from './business-rules/business-rules.module';
 import { LocationsModule } from './locations/locations.module';
 import { SyncModule } from './sync/sync.module';
 import { AlertsModule } from './alerts/alerts.module';
+import { AuditModule } from './audit/audit.module';
+import { AuditInterceptor } from './audit/audit.interceptor';
 
 @Module({
   imports: [
@@ -64,6 +66,7 @@ import { AlertsModule } from './alerts/alerts.module';
     BusinessRulesModule,
     AlertsModule,
     SyncModule,
+    AuditModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],
@@ -96,6 +99,10 @@ import { AlertsModule } from './alerts/alerts.module';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: AuditInterceptor, // <--- Agrega esto al final de los interceptores
     },
   ],
 })
