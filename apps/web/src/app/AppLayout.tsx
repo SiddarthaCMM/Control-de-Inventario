@@ -1,6 +1,6 @@
-import { AppShell, Burger, Group, NavLink, Text, Button } from '@mantine/core';
+import { AppShell, Burger, Group, NavLink, Text, Button, Box, ScrollArea } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconLayoutDashboard, IconChartBar, IconPackage, IconLogout, IconUsers, IconArrowsExchange, IconMotorbike, IconHistory, IconDeviceMobile, IconShieldCheck, IconCategory, IconDatabaseExport, IconClipboardList, IconClipboardData, IconFilter } from '@tabler/icons-react';
+import { IconLayoutDashboard, IconChartBar, IconPackage, IconLogout, IconUsers, IconArrowsExchange, IconMotorbike, IconHistory, IconDeviceMobile, IconShieldCheck, IconCategory, IconDatabaseExport, IconClipboardList, IconClipboardData, IconFilter, IconMapPin } from '@tabler/icons-react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/authStore';
 import { apiClient } from '@/shared/api/api-client';
@@ -41,7 +41,7 @@ export default function AppLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="xs">
-        <AppShell.Section grow>
+        <AppShell.Section grow component={ScrollArea}>
           <NavLink
             label="Dashboard"
             color="blue"
@@ -147,6 +147,13 @@ export default function AppLayout() {
             onClick={() => navigate('/scan-rules')}
             style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
           />
+          <NavLink 
+            label="Ubicaciones" 
+            color="blue"
+            leftSection={<IconMapPin size={16} stroke={1.5} />}
+            active={location.pathname === '/locations'}
+            onClick={() => navigate('/locations')}
+            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }} />
         </AppShell.Section>
       </AppShell.Navbar>
 
