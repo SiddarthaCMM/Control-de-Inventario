@@ -1,6 +1,6 @@
 import { AppShell, Burger, Group, NavLink, Text, Button } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconLayoutDashboard, IconPackage, IconLogout, IconUsers, IconArrowsExchange, IconMotorbike, IconHistory, IconDeviceMobile, IconShieldCheck } from '@tabler/icons-react';
+import { IconLayoutDashboard, IconChartBar, IconPackage, IconLogout, IconUsers, IconArrowsExchange, IconMotorbike, IconHistory, IconDeviceMobile, IconShieldCheck } from '@tabler/icons-react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/authStore';
 import { apiClient } from '@/shared/api/api-client';
@@ -97,6 +97,13 @@ export default function AppLayout() {
             leftSection={<IconShieldCheck size={16} stroke={1.5} />}
             active={location.pathname === '/warranty'}
             onClick={() => navigate('/warranty')}
+          />
+          <NavLink
+            label="Dashboard Avanzado"
+            color="blue"
+            leftSection={<IconChartBar size={16} stroke={1.5} />}
+            active={location.pathname === '/dashboard/advanced'}
+            onClick={() => navigate('/dashboard/advanced')}
           />
         </AppShell.Section>
       </AppShell.Navbar>
