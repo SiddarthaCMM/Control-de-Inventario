@@ -25,6 +25,7 @@ import { ScansModule } from './scans/scans.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { UsersModule } from './users/users.module';
 import { VehicleModelsModule } from './vehicle-models/vehicle-models.module';
+import { BusinessRulesModule } from './business-rules/business-rules.module';
 import { LocationsModule } from './locations/locations.module';
 
 @Module({
@@ -58,6 +59,7 @@ import { LocationsModule } from './locations/locations.module';
     UsersModule,
     VehicleModelsModule,
     LocationsModule,
+    BusinessRulesModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],

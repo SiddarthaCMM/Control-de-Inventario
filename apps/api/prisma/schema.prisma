@@ -318,3 +318,25 @@ model ProductCompatibility {
   @@id([productId, modelId])
   @@map("product_compatibility")
 }
+
+model BusinessRule {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+  @@map("business_rules")
+}
+
+model PendingApproval {
+  id            String   @id @default(uuid())
+  entityType    String   @default("MOVEMENT") // MOVEMENT, VEHICLE_SALE, etc.
+  payload       Json
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  requestedById String
+  approvedById  String?
+  rejectionReason String?
+  createdAt     DateTime @default(now())
+  resolvedAt    DateTime?
+  
+  @@map("pending_approvals")
+}

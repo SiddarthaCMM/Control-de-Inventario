@@ -19,6 +19,7 @@ export class SeedService implements OnModuleInit {
     await this.ensureProductsExist();
     await this.ensureVehiclesExist();
     await this.ensureVehicleModelsExist();
+    await this.ensureBusinessRulesExist();
     this.logger.log('Semilla de demostración verificada/completada');
   }
 
@@ -201,6 +202,23 @@ export class SeedService implements OnModuleInit {
       });
     }
     this.logger.log('Modelos de motocicleta verificados/creados');
+  }
+
+  private async ensureBusinessRulesExist() {
+    const rules = [
+      { key: 'LOW_STOCK_THRESHOLD', value: '5', description: 'Avisar cuando el stock sea menor o igual a este número' },
+      { key: 'ADJUSTMENT_APPROVAL_THRESHOLD', value: '10', description: 'Ajustes que cambien más unidades requieren aprobación' },
+      { key: 'WARRANTY_EXPIRING_DAYS', value: '15', description: 'Avisar de garantías por vencer en X días' },
+      { key: 'EXIT_REASON_REQUIRED', value: 'false', description: 'Forzar motivo en salidas de inventario' }
+    ];
+
+    for (const r of rules) {
+      const exists = await this.prisma.businessRule.findUnique({ where: { key: r.key } });
+      if (!exists) {
+        await this.prisma.businessRule.create({ data: r });
+      }
+    }
+    this.logger.log('Reglas de negocio verificadas/creadas');
   }
   
 }

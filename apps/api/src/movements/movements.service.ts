@@ -4,11 +4,15 @@ import { CreateMovementDto } from './dto/create-movement.dto';
 import { AdjustStockDto } from './dto/adjust-stock.dto';
 import { TransferStockDto } from './dto/transfer-stock.dto';
 import { ApiException } from '../common/exceptions/api-exception';
+import { BusinessRulesService } from '../business-rules/business-rules.service';
 import { randomUUID } from 'crypto';
 
 @Injectable()
 export class MovementsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private rulesService: BusinessRulesService
+  ) {}
 
   async create(dto: CreateMovementDto, actor: { id: string; type: string }) {
     const locationId = dto.locationId || (await this.prisma.location.findFirst({ where: { code: 'MAIN' } }))?.id;
@@ -100,7 +104,7 @@ export class MovementsService {
   }
 
 
-  async adjust(dto: AdjustStockDto, actor: { id: string; type: string }) {
+  async adjust(dto: AdjustStockDto, actor: { id: string; type: string; role?: string }) {
     let locationId = dto.locationId;
     if (!locationId) {
       const mainLocation = await this.prisma.location.findFirst({ where: { code: 'MAIN' } });
@@ -112,6 +116,30 @@ export class MovementsService {
       throw new BadRequestException('Debe enviar delta o newQuantity');
     }
 
+    // Lógica de API-24: Verificar umbral de aprobación
+    if (actor.role !== 'SUPERADMIN' && actor.role !== 'ADMIN') {
+      const threshold = await this.rulesService.getThreshold('ADJUSTMENT_APPROVAL_THRESHOLD');
+      const changeAmount = dto.delta !== undefined ? Math.abs(dto.delta) : 999999;
+      
+      if (changeAmount > threshold) {
+        const approval = await this.prisma.pendingApproval.create({
+          data: {
+            entityType: 'MOVEMENT',
+            payload: { ...dto, locationId, type: 'ADJUSTMENT' },
+            status: 'PENDING',
+            requestedById: actor.id,
+          }
+        });
+        return { message: 'Ajuste pendiente de aprobación', approvalId: approval.id };
+      }
+    }
+
+    // Si es admin o no pasa el umbral, aplica directo
+    return this.applyAdjustment(dto, locationId, actor);
+  }
+
+    // Extraemos la lógica real a un método separado para poder llamarlo desde las aprobaciones
+  async applyAdjustment(dto: AdjustStockDto, locationId: string, actor: { id: string; type: string; role?: string }) {
     return this.prisma.$transaction(async (tx) => {
       const stockLevel = await tx.stockLevel.findUnique({
         where: { productId_locationId: { productId: dto.productId, locationId } }
@@ -141,7 +169,7 @@ export class MovementsService {
           productId: dto.productId,
           locationId,
           type: 'ADJUSTMENT',
-          quantity: Math.abs(stockAfter - stockBefore), // El valor absoluto del cambio
+          quantity: Math.abs(stockAfter - stockBefore),
           reason: dto.reason,
           stockBefore,
           stockAfter,
