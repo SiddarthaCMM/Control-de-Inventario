@@ -20,6 +20,7 @@ import CatalogsPage from '@/features/catalogs/CatalogsPage';
 import ImportsPage from '@/features/imports/ImportsPage';
 import UnknownScansPage from '@/features/scans/UnknownScansPage';
 import AuditPage from '@/features/audit/AuditPage';
+import ScanRulesPage from '@/features/scan-rules/ScanRulesPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -57,6 +58,7 @@ export const routes: RouteObject[] = [
       { path: 'imports', element: <ImportsPage /> },
       { path: 'scans/unknown', element: <UnknownScansPage /> },
       { path: 'audit', element: <AuditPage /> },
+      { path: 'scan-rules', element: <ScanRulesPage /> },
     ],
   },
 ];
