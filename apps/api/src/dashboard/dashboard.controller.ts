@@ -22,4 +22,24 @@ export class DashboardController {
   ) {
     return this.service.getSummary({ from, to });
   }
+
+  @Get('advanced')
+  @Roles('ADMIN', 'SUPERADMIN', 'OPERATOR')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Resumen avanzado del dashboard' })
+  @ApiQuery({ name: 'from', required: false, type: String })
+  @ApiQuery({ name: 'to', required: false, type: String })
+  @ApiQuery({ name: 'categoryId', required: false, type: String })
+  @ApiQuery({ name: 'brand', required: false, type: String })
+  @ApiQuery({ name: 'locationId', required: false, type: String })
+  getAdvancedSummary(
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('categoryId') categoryId?: string,
+    @Query('brand') brand?: string,
+    @Query('locationId') locationId?: string,
+  ) {
+    return this.service.getAdvancedSummary({ from, to, categoryId, brand, locationId });
+  }
 }
+
