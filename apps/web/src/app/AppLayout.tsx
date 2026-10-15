@@ -1,6 +1,6 @@
 import { AppShell, Burger, Group, NavLink, Text, Button } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconLayoutDashboard, IconPackage, IconLogout, IconUsers } from '@tabler/icons-react';
+import { IconLayoutDashboard, IconPackage, IconLogout, IconUsers, IconArrowsExchange } from '@tabler/icons-react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/authStore';
 import { apiClient } from '@/shared/api/api-client';
@@ -61,6 +61,13 @@ export default function AppLayout() {
             active={location.pathname === '/users'}
             onClick={() => navigate('/users')}
             style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
+          />
+          <NavLink
+            label="Movimientos"
+            color="blue"
+            leftSection={<IconArrowsExchange size={16} stroke={1.5} />}
+            active={location.pathname === '/movements/new'}
+            onClick={() => navigate('/movements/new')}
           />
         </AppShell.Section>
       </AppShell.Navbar>

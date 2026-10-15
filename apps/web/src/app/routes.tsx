@@ -5,6 +5,7 @@ import ProtectedRoute from '@/features/auth/ProtectedRoute';
 import AppLayout from './AppLayout';
 import ProductsListPage from '@/features/products/ProductsListPage';
 import UsersListPage from '@/features/users/UsersListPage';
+import MovementFormPage from '@/features/movements/MovementFormPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -20,6 +21,9 @@ export const routes: RouteObject[] = [
       { path: 'products', element: <ProductsListPage /> },
       { path: 'products', element: <ProductsListPage /> },
       { path: 'users', element: <UsersListPage /> },
+      { path: 'products', element: <ProductsListPage /> },
+      { path: 'users', element: <UsersListPage /> },
+      { path: 'movements/new', element: <MovementFormPage /> },
     ],
   },
 ];
