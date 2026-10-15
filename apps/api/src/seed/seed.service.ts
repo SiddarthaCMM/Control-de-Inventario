@@ -16,6 +16,9 @@ export class SeedService implements OnModuleInit {
     await this.ensureSuperadminExists();
     await this.ensureMainLocationExists();
     await this.ensureCategoriesExist();
+    await this.ensureProductsExist();
+    await this.ensureVehiclesExist();
+    this.logger.log('Semilla de demostración verificada/completada');
   }
 
   private async ensureSuperadminExists() {
@@ -27,14 +30,9 @@ export class SeedService implements OnModuleInit {
 
     const hash = await argon2.hash(password);
     await this.prisma.user.create({
-      data: {
-        email,
-        passwordHash: hash,
-        role: 'SUPERADMIN',
-        status: 'ACTIVE',
-      },
+      data: { email, passwordHash: hash, role: 'SUPERADMIN', status: 'ACTIVE' },
     });
-    this.logger.log(`Superadmin creado automáticamente: ${email}`);
+    this.logger.log(`Superadmin creado: ${email}`);
   }
 
   private async ensureMainLocationExists() {
@@ -43,29 +41,141 @@ export class SeedService implements OnModuleInit {
     if (existing) return;
 
     await this.prisma.location.create({
-      data: {
-        code,
-        name: 'Principal',
-        type: 'ALMACEN',
-        status: 'ACTIVE',
-      },
+      data: { code, name: 'Principal', type: 'ALMACEN', status: 'ACTIVE' },
     });
-    this.logger.log(`Ubicación predeterminada '${code}' creada`);
+    this.logger.log(`Ubicación '${code}' creada`);
   }
 
   private async ensureCategoriesExist() {
     const count = await this.prisma.productCategory.count();
     if (count > 0) return;
 
-    const categories = [
-      'Motor', 'Transmisión y cadena', 'Frenos', 'Suspensión y dirección', 
-      'Eléctrico y encendido', 'Filtros y lubricantes', 'Llantas y rines', 
-      'Carrocería y accesorios', 'Tornillería'
+    const categories = ['Motor', 'Transmisión y cadena', 'Frenos', 'Suspensión y dirección', 'Eléctrico y encendido', 'Filtros y lubricantes', 'Llantas y rines', 'Carrocería y accesorios', 'Tornillería'];
+    await this.prisma.productCategory.createMany({ data: categories.map(name => ({ name, status: 'ACTIVE' })) });
+    this.logger.log(`${categories.length} categorías creadas`);
+  }
+
+  private async ensureProductsExist() {
+    const superadmin = await this.prisma.user.findFirst({ where: { role: 'SUPERADMIN' } });
+    const mainLocation = await this.prisma.location.findFirst({ where: { code: 'MAIN' } });
+    if (!superadmin || !mainLocation) return;
+
+    const productsToSeed = [
+      { sku: 'PRD001', name: 'Balatas delanteras', brand: 'Genérica', partNumber: 'BD-0001', categoryName: 'Frenos', code: '75010001', stock: 10 },
+      { sku: 'PRD002', name: 'Filtro de aceite', brand: 'Genérica', partNumber: 'FA-0002', categoryName: 'Filtros y lubricantes', code: '75010002', stock: 5 },
+      { sku: 'PRD003', name: 'Cadena de transmisión 428H', brand: 'Genérica', partNumber: 'CT-0003', categoryName: 'Transmisión y cadena', code: '75010003', stock: 12 },
     ];
 
-    await this.prisma.productCategory.createMany({
-      data: categories.map(name => ({ name, status: 'ACTIVE' })),
-    });
-    this.logger.log(`${categories.length} categorías de productos creadas`);
+    for (const p of productsToSeed) {
+      const existing = await this.prisma.product.findUnique({ where: { sku: p.sku } });
+      if (existing) continue;
+
+      const category = await this.prisma.productCategory.findFirst({ where: { name: p.categoryName } });
+      if (!category) continue;
+
+      // Crear producto y código
+      const product = await this.prisma.product.create({
+        data: {
+          sku: p.sku,
+          name: p.name,
+          brand: p.brand,
+          partNumber: p.partNumber,
+          categoryId: category.id,
+          codes: { create: { value: p.code, format: 'EAN13', kind: 'PRIMARY' } }
+        }
+      });
+
+      // Crear stock inicial y movimiento ENTRY
+      await this.prisma.stockLevel.create({
+        data: { productId: product.id, locationId: mainLocation.id, quantity: p.stock }
+      });
+
+      await this.prisma.movement.create({
+        data: {
+          productId: product.id,
+          locationId: mainLocation.id,
+          type: 'ENTRY',
+          quantity: p.stock,
+          reason: 'Stock inicial sembrado',
+          stockBefore: 0,
+          stockAfter: p.stock,
+          actorType: 'USER',
+          actorId: superadmin.id,
+        }
+      });
+    }
+    this.logger.log('Productos de demostración verificados/creados');
+  }
+
+  private async ensureVehiclesExist() {
+    const superadmin = await this.prisma.user.findFirst({ where: { role: 'SUPERADMIN' } });
+    const mainLocation = await this.prisma.location.findFirst({ where: { code: 'MAIN' } });
+    if (!superadmin || !mainLocation) return;
+
+    const vehiclesToSeed = [
+      { vin: '3MZRF00A9N0000001', brand: 'Marca Demo', model: 'Modelo 150', year: 2026, color: 'Rojo', status: 'SOLD', soldAt: new Date('2026-06-15'), warrantyMonths: 12, coverage: 'Motor y transmisión' },
+      { vin: 'MH1KC0000PK000002', brand: 'Marca Demo', model: 'Modelo 150', year: 2024, color: 'Negro', status: 'SOLD', soldAt: new Date('2024-03-10'), warrantyMonths: 12, coverage: 'Motor y transmisión' },
+      { vin: 'LZSPCKLA8N8000003', brand: 'Marca Demo', model: 'Modelo 200', year: 2026, color: 'Azul', status: 'IN_STOCK', soldAt: null, warrantyMonths: null, coverage: null },
+      { vin: 'MD2A1AAX5RWA00004', brand: 'Marca Demo', model: 'Modelo 200', year: 2025, color: 'Blanco', status: 'RETURNED', soldAt: new Date('2025-09-01'), warrantyMonths: 12, coverage: 'Motor y transmisión' },
+    ];
+
+    for (const v of vehiclesToSeed) {
+      const existing = await this.prisma.vehicleUnit.findUnique({ where: { vin: v.vin } });
+      if (existing) continue;
+
+      const vehicle = await this.prisma.vehicleUnit.create({
+        data: {
+          vin: v.vin,
+          brand: v.brand,
+          model: v.model,
+          year: v.year,
+          color: v.color,
+          locationId: mainLocation.id,
+          status: v.status,
+          soldAt: v.soldAt,
+          warrantyStartDate: v.soldAt,
+          warrantyMonths: v.warrantyMonths,
+          coverage: v.coverage,
+        }
+      });
+
+      // Evento ENTRY
+      await this.prisma.vehicleEvent.create({
+        data: {
+          unitId: vehicle.id,
+          type: 'ENTRY',
+          locationId: mainLocation.id,
+          actorType: 'USER',
+          actorId: superadmin.id,
+        }
+      });
+      
+      // Evento SALE si aplica
+      if (v.status === 'SOLD' || v.status === 'RETURNED') {
+        await this.prisma.vehicleEvent.create({
+          data: {
+            unitId: vehicle.id,
+            type: 'SALE',
+            actorType: 'USER',
+            actorId: superadmin.id,
+            occurredAt: v.soldAt || new Date(), // <--- Cambia a esto
+          }
+        });
+      }
+
+      // Evento RETURN si aplica
+      if (v.status === 'RETURNED') {
+        await this.prisma.vehicleEvent.create({
+          data: {
+            unitId: vehicle.id,
+            type: 'RETURN',
+            actorType: 'USER',
+            actorId: superadmin.id,
+            reason: 'Devolución de cliente',
+          }
+        });
+      }
+    }
+    this.logger.log('Vehículos de demostración verificados/creados');
   }
 }
