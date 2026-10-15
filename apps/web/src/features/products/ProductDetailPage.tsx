@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Title, Stack, Group, Text, Badge, Button, Divider, Table, Loader, Center, Alert } from '@mantine/core';
-import { IconArrowLeft, IconEdit, IconArrowsExchange } from '@tabler/icons-react';
+import { IconArrowLeft, IconEdit, IconArrowsExchange, IconTags } from '@tabler/icons-react';
 import { useProduct } from './useProducts';
 import { useMovements } from '@/features/movements/useMovements';
 
@@ -28,6 +28,9 @@ export default function ProductDetailPage() {
         <Group>
           <Button variant="light" leftSection={<IconEdit size={16} />} onClick={() => navigate(`/products/${product.id}/edit`)}>
             Editar
+          </Button>
+          <Button variant="light" color="teal" leftSection={<IconTags size={16} />} onClick={() => navigate(`/products/${product.id}/labels`)}>
+            Ver Etiquetas
           </Button>
           <Button leftSection={<IconArrowsExchange size={16} />} onClick={() => navigate('/movements/new')}>
             Registrar Movimiento
