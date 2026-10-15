@@ -58,7 +58,38 @@ export class ScansService {
       }
     }
 
-    // 2. Si no es VIN o no se encontró, buscar en productos (flujo normal API-13)
+    // 2. Si no es VIN o no se encontró, buscar en ubicaciones (API-22)
+    if (kind === 'UNKNOWN') {
+      const location = await this.prisma.location.findUnique({
+        where: { code: normalized }
+      });
+      if (location && location.status === 'ACTIVE') {
+        kind = 'LOCATION';
+        return {
+          scanId: (await this.prisma.scan.create({
+            data: {
+              rawValue,
+              normalizedValue: normalized,
+              format: dto.format,
+              kind,
+              actorType: actor.type,
+              actorId: actor.id,
+              clientScanId: dto.clientScanId,
+            }
+          })).id,
+          kind,
+          rawValue,
+          normalizedValue: normalized,
+          looksLikeVin: false,
+          product: null,
+          vehicle: null,
+          warranty: null,
+          location: location // Devolvemos los datos de la ubicación
+        };
+      }
+    }
+
+    // 3. Si no es ubicación, buscar en productos (flujo normal API-13)
     if (kind === 'UNKNOWN') {
       const code = await this.prisma.productCode.findUnique({
         where: { value: normalized },
@@ -70,7 +101,7 @@ export class ScansService {
       }
     }
 
-    // 3. Guardar el escaneo
+    // 4. Guardar el escaneo
     const scan = await this.prisma.scan.create({
       data: {
         rawValue,
@@ -85,7 +116,7 @@ export class ScansService {
       }
     });
 
-    // 4. Devolver respuesta unificada
+    // 5. Devolver respuesta unificada
     return {
       scanId: scan.id,
       kind,
