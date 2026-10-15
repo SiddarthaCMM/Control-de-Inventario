@@ -12,12 +12,13 @@ import { RequestIdInterceptor } from './common/interceptors/request-id.intercept
 import { PrismaModule } from '../prisma/prisma.module'; 
 import { AuthModule } from './auth/auth.module';
 import { SeedModule } from './seed/seed.module';
-import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { UnifiedAuthGuard } from './auth/guards/unified-auth.guard';
 import { ProductsModule } from './products/products.module';
 import { IdempotencyModule } from './idempotency/idempotency.module';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor'; 
 import { MovementsModule } from './movements/movements.module';
 import { DevicesModule } from './devices/devices.module';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { DevicesModule } from './devices/devices.module';
     IdempotencyModule,
     MovementsModule,
     DevicesModule, 
+    JwtModule.register({}), 
   ],
   controllers: [AppController],
   providers: [
@@ -69,7 +71,7 @@ import { DevicesModule } from './devices/devices.module';
     },
     {
       provide: APP_GUARD,
-      useClass: JwtAuthGuard,
+      useClass: UnifiedAuthGuard, 
     },
     {
       provide: APP_GUARD,

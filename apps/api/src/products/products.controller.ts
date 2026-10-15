@@ -6,6 +6,7 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { MovementsService } from '../movements/movements.service';
+import { RequireScopes } from '../auth/scopes.decorator';
 
 @ApiTags('Products')
 @ApiBearerAuth()
@@ -25,6 +26,7 @@ export class ProductsController {
   }
 
   @Get()
+  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Listar productos' })
   // Agregamos estos decoradores para decirle a Swagger que son opcionales:
   @ApiQuery({ name: 'q', required: false, type: String })
@@ -47,12 +49,14 @@ export class ProductsController {
   }
 
   @Get('by-code/:value')
+  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Buscar producto por código' })
   findByCode(@Param('value') value: string) {
     return this.service.findByCode(value);
   }
 
   @Get(':id')
+  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Obtener producto por ID' })
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);

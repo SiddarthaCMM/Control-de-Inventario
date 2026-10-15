@@ -4,6 +4,7 @@ import { MovementsService } from './movements.service';
 import { CreateMovementDto } from './dto/create-movement.dto';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { RequireScopes } from '../auth/scopes.decorator';
 
 @ApiTags('Movements')
 @ApiBearerAuth()
@@ -13,6 +14,7 @@ export class MovementsController {
 
   @Post()
   @Roles('ADMIN', 'SUPERADMIN', 'OPERATOR')
+  @RequireScopes('MOVEMENT_ENTRY', 'MOVEMENT_EXIT')
   @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'Registrar entrada o salida' })
   create(@Body() dto: CreateMovementDto, @Req() req: any) {

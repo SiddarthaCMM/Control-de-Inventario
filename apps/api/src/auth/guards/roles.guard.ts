@@ -14,7 +14,10 @@ export class RolesGuard implements CanActivate {
     if (!requiredRoles) return true;
 
     const { user } = context.switchToHttp().getRequest();
-    
+
+    // Si es un dispositivo, no se le aplican los roles de usuario (ya pasó el scope guard)
+    if (user?.type === 'DEVICE') return true;
+
     // El SUPERADMIN siempre tiene acceso a todo
     if (user?.role === 'SUPERADMIN') return true;
 
