@@ -3,7 +3,9 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { SaleVehicleDto } from './dto/sale-vehicle.dto';
 import { ReturnVehicleDto } from './dto/return-vehicle.dto';
+import { TransferVehicleDto } from './dto/transfer-vehicle.dto';
 import { Prisma } from '@prisma/client';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class VehiclesService {
@@ -175,6 +177,35 @@ export class VehiclesService {
     return this.prisma.vehicleEvent.findMany({
       where: { unitId: id },
       orderBy: { occurredAt: 'desc' }
+    });
+  }
+
+  async transferLocation(id: string, dto: TransferVehicleDto, actor: { id: string; type: string }) {
+    const vehicle = await this.prisma.vehicleUnit.findUnique({ where: { id } });
+    if (!vehicle) throw new NotFoundException('Vehículo no encontrado');
+    if (vehicle.locationId === dto.toLocationId) throw new ConflictException('La moto ya está en esa ubicación');
+
+    const transferId = randomUUID();
+
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.vehicleUnit.update({
+        where: { id },
+        data: { locationId: dto.toLocationId }
+      });
+
+      await tx.vehicleEvent.create({
+        data: {
+          unitId: id,
+          type: 'TRANSFER',
+          locationId: dto.toLocationId,
+          actorType: actor.type,
+          actorId: actor.id,
+          reason: dto.reason,
+          transferId
+        }
+      });
+
+      return updated;
     });
   }
 }

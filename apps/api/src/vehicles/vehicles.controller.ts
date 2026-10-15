@@ -8,6 +8,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RequireScopes } from '../auth/scopes.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ProductsService } from '../products/products.service';
+import { TransferVehicleDto } from './dto/transfer-vehicle.dto';
 
 @ApiTags('Vehicles')
 @ApiBearerAuth()
@@ -91,5 +92,14 @@ export class VehiclesController {
     const vehicle = await this.service.findOne(id, { type: 'USER', role: 'SUPERADMIN' });
     if (!vehicle.modelId) return [];
     return this.productsService.findCompatibleProducts(vehicle.modelId, vehicle.year);
+  }
+
+  @Post(':id/transfer')
+  @Roles('ADMIN', 'SUPERADMIN', 'OPERATOR')
+  @RequireScopes('MOVEMENT_TRANSFER')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Transferir motocicleta de ubicación' })
+  transferLocation(@Param('id') id: string, @Body() dto: TransferVehicleDto, @Req() req: any) {
+    return this.service.transferLocation(id, dto, { id: req.user.id, type: req.user.type });
   }
 }

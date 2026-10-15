@@ -129,6 +129,7 @@ model Movement {
   id             String   @id @default(uuid())
   productId      String
   locationId     String
+  transferId     String? 
   type           String   // ENTRY, EXIT
   quantity       Int
   reason         String?
@@ -143,6 +144,7 @@ model Movement {
   location Location @relation(fields: [locationId], references: [id])
 
   @@index([productId, occurredAt])
+  @@index([transferId])
   @@index([locationId])
   @@map("movements")
 }
@@ -232,6 +234,7 @@ model VehicleUnit {
 model VehicleEvent {
   id              String   @id @default(uuid())
   unitId          String
+  transferId      String?
   type            String   // ENTRY, SALE, RETURN, TRANSFER, WARRANTY_CLAIM
   locationId      String?
   actorType       String   @default("USER")
@@ -243,6 +246,7 @@ model VehicleEvent {
   unit VehicleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
 
   @@index([unitId, occurredAt])
+  @@index([transferId])
   @@map("vehicle_events")
 }
 

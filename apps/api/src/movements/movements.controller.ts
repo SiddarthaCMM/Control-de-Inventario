@@ -5,6 +5,8 @@ import { CreateMovementDto } from './dto/create-movement.dto';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { RequireScopes } from '../auth/scopes.decorator';
+import { AdjustStockDto } from './dto/adjust-stock.dto';
+import { TransferStockDto } from './dto/transfer-stock.dto';
 
 @ApiTags('Movements')
 @ApiBearerAuth()
@@ -45,5 +47,22 @@ export class MovementsController {
   @ApiOperation({ summary: 'Obtener movimiento por ID' })
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);
+  }
+
+  @Post('adjust')
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Ajuste manual de stock (Admin)' })
+  adjust(@Body() dto: AdjustStockDto, @Req() req: any) {
+    return this.service.adjust(dto, { id: req.user.id, type: req.user.type });
+  }
+
+  @Post('transfer')
+  @Roles('ADMIN', 'SUPERADMIN', 'OPERATOR')
+  @RequireScopes('MOVEMENT_TRANSFER')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Transferir stock entre ubicaciones' })
+  transfer(@Body() dto: TransferStockDto, @Req() req: any) {
+    return this.service.transfer(dto, { id: req.user.id, type: req.user.type });
   }
 }
