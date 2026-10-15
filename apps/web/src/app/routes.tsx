@@ -6,6 +6,9 @@ import AppLayout from './AppLayout';
 import ProductsListPage from '@/features/products/ProductsListPage';
 import UsersListPage from '@/features/users/UsersListPage';
 import MovementFormPage from '@/features/movements/MovementFormPage';
+import VehiclesListPage from '@/features/vehicles/VehiclesListPage';
+import VehicleFormPage from '@/features/vehicles/VehicleFormPage';
+import VehicleDetailPage from '@/features/vehicles/VehicleDetailPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -24,6 +27,12 @@ export const routes: RouteObject[] = [
       { path: 'products', element: <ProductsListPage /> },
       { path: 'users', element: <UsersListPage /> },
       { path: 'movements/new', element: <MovementFormPage /> },
+      { path: 'products', element: <ProductsListPage /> },
+      { path: 'users', element: <UsersListPage /> },
+      { path: 'movements/new', element: <MovementFormPage /> },
+      { path: 'vehicles', element: <VehiclesListPage /> },
+      { path: 'vehicles/new', element: <VehicleFormPage /> },
+      { path: 'vehicles/:id', element: <VehicleDetailPage /> },
     ],
   },
 ];
