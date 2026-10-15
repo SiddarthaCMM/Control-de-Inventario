@@ -22,6 +22,7 @@ import UnknownScansPage from '@/features/scans/UnknownScansPage';
 import AuditPage from '@/features/audit/AuditPage';
 import ScanRulesPage from '@/features/scan-rules/ScanRulesPage';
 import LocationsPage from '@/features/locations/LocationsPage';
+import SettingsPage from '@/features/settings/SettingsPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -35,23 +36,16 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'products', element: <ProductsListPage /> },
-      { path: 'products', element: <ProductsListPage /> },
-      { path: 'users', element: <UsersListPage /> },
-      { path: 'products', element: <ProductsListPage /> },
-      { path: 'users', element: <UsersListPage /> },
-      { path: 'movements/new', element: <MovementFormPage /> },
-      { path: 'products', element: <ProductsListPage /> },
-      { path: 'users', element: <UsersListPage /> },
-      { path: 'movements/new', element: <MovementFormPage /> },
+      { path: 'products/new', element: <ProductFormPage /> },
       { path: 'products/:id', element: <ProductDetailPage /> },
+      { path: 'products/:id/edit', element: <ProductFormPage /> },
       { path: 'products/:id/labels', element: <ProductLabelsPage /> },
+      { path: 'users', element: <UsersListPage /> },
+      { path: 'movements', element: <MovementsHistoryPage /> },
+      { path: 'movements/new', element: <MovementFormPage /> },
       { path: 'vehicles', element: <VehiclesListPage /> },
       { path: 'vehicles/new', element: <VehicleFormPage /> },
       { path: 'vehicles/:id', element: <VehicleDetailPage /> },
-      { path: 'products', element: <ProductsListPage /> },
-      { path: 'products/new', element: <ProductFormPage /> },
-      { path: 'products/:id/edit', element: <ProductFormPage /> },
-      { path: 'movements', element: <MovementsHistoryPage /> },
       { path: 'devices', element: <DevicesPage /> },
       { path: 'warranty', element: <WarrantyPage /> },
       { path: 'dashboard/advanced', element: <AdvancedDashboardPage /> },
@@ -61,6 +55,7 @@ export const routes: RouteObject[] = [
       { path: 'audit', element: <AuditPage /> },
       { path: 'scan-rules', element: <ScanRulesPage /> },
       { path: 'locations', element: <LocationsPage /> },
+      { path: 'settings', element: <SettingsPage /> },
     ],
   },
 ];

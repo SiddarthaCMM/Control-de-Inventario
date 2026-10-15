@@ -64,7 +64,7 @@ export default function LocationsPage() {
                   <Table.Td><Badge color={loc.status === 'ACTIVE' ? 'green' : 'gray'}>{loc.status}</Badge></Table.Td>
                   <Table.Td>
                     <Group gap="xs">
-                      <ActionIcon variant="light" color="blue" onClick={() => openEdit(loc)} disabled={loc.code === 'MAIN'}>
+                      <ActionIcon variant="light" color="indigo" onClick={() => openEdit(loc)} disabled={loc.code === 'MAIN'}>
                         <IconEdit size={16} />
                       </ActionIcon>
                       <ActionIcon variant="light" color="red" onClick={() => inactivateMut.mutate(loc.id)} disabled={loc.code === 'MAIN' || loc.status === 'INACTIVE'}>

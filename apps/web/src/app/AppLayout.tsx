@@ -1,11 +1,116 @@
+import { useEffect, useState } from 'react';
 import { AppShell, Burger, Group, NavLink, Text, Button, ScrollArea } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconLayoutDashboard, IconChartBar, IconPackage, IconLogout, IconUsers, IconArrowsExchange, IconMotorbike, IconHistory, IconDeviceMobile, IconShieldCheck, IconCategory, IconDatabaseExport, IconClipboardList, IconClipboardData, IconFilter, IconMapPin } from '@tabler/icons-react';
+import {
+  IconLayoutDashboard,
+  IconPackage,
+  IconLogout,
+  IconUsers,
+  IconArrowsExchange,
+  IconMotorbike,
+  IconHistory,
+  IconDeviceMobile,
+  IconShieldCheck,
+  IconCategory,
+  IconDatabaseExport,
+  IconClipboardList,
+  IconClipboardData,
+  IconFilter,
+  IconMapPin,
+  IconChartBar,
+  IconPlus,
+  IconSettings,
+} from '@tabler/icons-react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/authStore';
 import { apiClient } from '@/shared/api/api-client';
 import AlertsBell from '@/features/alerts/AlertsBell';
 
+type Role = string | undefined;
+
+interface SidebarLink {
+  to: string;
+  label: string;
+  icon: typeof IconPackage;
+  match: (pathname: string) => boolean;
+  adminOnly?: boolean;
+}
+
+interface SidebarGroup {
+  id: string;
+  label: string;
+  icon: typeof IconPackage;
+  adminOnly?: boolean;
+  links: SidebarLink[];
+}
+
+const exact = (path: string) => (p: string) => p === path;
+const startsWith = (path: string) => (p: string) => p === path || p.startsWith(`${path}/`);
+
+const SIDEBAR_GROUPS: SidebarGroup[] = [
+  {
+    id: 'panel',
+    label: 'Panel',
+    icon: IconLayoutDashboard,
+    links: [
+      { to: '/', label: 'Resumen', icon: IconLayoutDashboard, match: exact('/') },
+      { to: '/dashboard/advanced', label: 'Avanzado', icon: IconChartBar, match: exact('/dashboard/advanced') },
+    ],
+  },
+  {
+    id: 'inventario',
+    label: 'Inventario',
+    icon: IconPackage,
+    links: [
+      { to: '/products', label: 'Productos', icon: IconPackage, match: startsWith('/products') },
+      { to: '/vehicles', label: 'Motocicletas', icon: IconMotorbike, match: startsWith('/vehicles') },
+      { to: '/locations', label: 'Ubicaciones', icon: IconMapPin, match: exact('/locations'), adminOnly: true },
+      { to: '/catalogs', label: 'Catálogos', icon: IconCategory, match: exact('/catalogs'), adminOnly: true },
+    ],
+  },
+  {
+    id: 'operacion',
+    label: 'Operación',
+    icon: IconArrowsExchange,
+    links: [
+      { to: '/movements/new', label: 'Registrar movimiento', icon: IconPlus, match: exact('/movements/new') },
+      { to: '/movements', label: 'Historial', icon: IconHistory, match: exact('/movements') },
+      { to: '/warranty', label: 'Garantías', icon: IconShieldCheck, match: startsWith('/warranty') },
+      { to: '/scans/unknown', label: 'Códigos desconocidos', icon: IconClipboardList, match: exact('/scans/unknown'), adminOnly: true },
+      { to: '/scan-rules', label: 'Reglas de escaneo', icon: IconFilter, match: exact('/scan-rules'), adminOnly: true },
+    ],
+  },
+  {
+    id: 'datos',
+    label: 'Datos',
+    icon: IconDatabaseExport,
+    adminOnly: true,
+    links: [
+      { to: '/imports', label: 'Importar / Exportar', icon: IconDatabaseExport, match: exact('/imports') },
+    ],
+  },
+  {
+    id: 'admin',
+    label: 'Administración',
+    icon: IconUsers,
+    adminOnly: true,
+    links: [
+      { to: '/users', label: 'Usuarios', icon: IconUsers, match: exact('/users') },
+      { to: '/devices', label: 'Dispositivos', icon: IconDeviceMobile, match: exact('/devices') },
+      { to: '/audit', label: 'Auditoría', icon: IconClipboardData, match: exact('/audit') },
+    ],
+  },
+  {
+    id: 'config',
+    label: 'Configuraciones',
+    icon: IconSettings,
+    links: [
+      { to: '/settings', label: 'Configuración', icon: IconSettings, match: exact('/settings') },
+    ],
+  },
+];
+
+const isAdmin = (role: Role) => role === 'ADMIN' || role === 'SUPERADMIN';
 
 export default function AppLayout() {
   const [opened, { toggle }] = useDisclosure();
@@ -13,9 +118,38 @@ export default function AppLayout() {
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
   const clearAuth = useAuthStore((state) => state.clearAuth);
+  const admin = isAdmin(user?.role);
+
+  const visibleGroups = SIDEBAR_GROUPS.map((group) => ({
+    ...group,
+    links: group.links.filter((link) => !link.adminOnly || admin),
+  })).filter((group) => !group.adminOnly || admin);
+
+  const activeGroupId = visibleGroups.find((group) =>
+    group.links.some((link) => link.match(location.pathname)),
+  )?.id;
+
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+
+  // Abrir automáticamente el grupo que contiene la ruta activa.
+  useEffect(() => {
+    if (activeGroupId) {
+      setOpenGroups((prev) => (prev[activeGroupId] ? prev : { ...prev, [activeGroupId]: true }));
+    }
+  }, [activeGroupId]);
+
+  const toggleGroup = (id: string) =>
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  const go = (to: string) => {
+    navigate(to);
+    if (window.innerWidth < 768) toggle();
+  };
 
   const handleLogout = async () => {
-    try { await apiClient.post('/auth/logout'); } catch (e) {}
+    try {
+      await apiClient.post('/auth/logout');
+    } catch (e) {}
     clearAuth();
     navigate('/login');
   };
@@ -23,17 +157,27 @@ export default function AppLayout() {
   return (
     <AppShell
       header={{ height: 60 }}
-      navbar={{ width: 250, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: !opened } }}
       padding="md"
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-          <Text fw={700}>Refaccionaria Inventario</Text>
+          <Group>
+            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Text fw={700}>Refaccionaria Inventario</Text>
+          </Group>
           <Group>
             <AlertsBell />
-            <Text size="sm" c="dimmed" visibleFrom="sm">{user?.email}</Text>
-            <Button variant="subtle" color="red" size="xs" leftSection={<IconLogout size={14} />} onClick={handleLogout}>
+            <Text size="sm" c="dimmed" visibleFrom="sm">
+              {user?.email}
+            </Text>
+            <Button
+              variant="subtle"
+              color="red"
+              size="xs"
+              leftSection={<IconLogout size={14} />}
+              onClick={handleLogout}
+            >
               Salir
             </Button>
           </Group>
@@ -42,118 +186,35 @@ export default function AppLayout() {
 
       <AppShell.Navbar p="xs">
         <AppShell.Section grow component={ScrollArea}>
-          <NavLink
-            label="Dashboard"
-            color="blue"
-            leftSection={<IconLayoutDashboard size={16} stroke={1.5} />}
-            active={location.pathname === '/'}
-            onClick={() => navigate('/')}
-          />
-          <NavLink
-            label="Productos"
-            color="blue"
-            leftSection={<IconPackage size={16} stroke={1.5} />}
-            active={location.pathname.startsWith('/products')}
-            onClick={() => navigate('/products')}
-          />
-          <NavLink
-            label="Usuarios"
-            color="blue"
-            leftSection={<IconUsers size={16} stroke={1.5} />}
-            active={location.pathname === '/users'}
-            onClick={() => navigate('/users')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
-          />
-          <NavLink
-            label="Movimientos"
-            color="blue"
-            leftSection={<IconArrowsExchange size={16} stroke={1.5} />}
-            active={location.pathname === '/movements/new'}
-            onClick={() => navigate('/movements/new')}
-          />
-          <NavLink
-            label="Motocicletas"
-            color="blue"
-            leftSection={<IconMotorbike size={16} stroke={1.5} />}
-            active={location.pathname.startsWith('/vehicles')}
-            onClick={() => navigate('/vehicles')}
-          />
-          <NavLink
-            label="Historial"
-            color="blue"
-            leftSection={<IconHistory size={16} stroke={1.5} />}
-            active={location.pathname === '/movements'}
-            onClick={() => navigate('/movements')}
-          />
-          <NavLink
-            label="Dispositivos"
-            color="blue"
-            leftSection={<IconDeviceMobile size={16} stroke={1.5} />}
-            active={location.pathname === '/devices'}
-            onClick={() => navigate('/devices')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
-          />
-          <NavLink
-            label="Garantías"
-            color="blue"
-            leftSection={<IconShieldCheck size={16} stroke={1.5} />}
-            active={location.pathname === '/warranty'}
-            onClick={() => navigate('/warranty')}
-          />
-          <NavLink
-            label="Dashboard Avanzado"
-            color="blue"
-            leftSection={<IconChartBar size={16} stroke={1.5} />}
-            active={location.pathname === '/dashboard/advanced'}
-            onClick={() => navigate('/dashboard/advanced')}
-          />
-          <NavLink
-            label="Catálogos"
-            color="blue"
-            leftSection={<IconCategory size={16} stroke={1.5} />}
-            active={location.pathname === '/catalogs'}
-            onClick={() => navigate('/catalogs')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
-          />
-          <NavLink
-            label="Importar / Exportar"
-            color="blue"
-            leftSection={<IconDatabaseExport size={16} stroke={1.5} />}
-            active={location.pathname === '/imports'}
-            onClick={() => navigate('/imports')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
-          />
-          <NavLink
-            label="Códigos Desconocidos"
-            color="blue"
-            leftSection={<IconClipboardList size={16} stroke={1.5} />}
-            active={location.pathname === '/scans/unknown'}
-            onClick={() => navigate('/scans/unknown')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
-          />
-          <NavLink
-            label="Auditoría"
-            color="blue"
-            leftSection={<IconClipboardData size={16} stroke={1.5} />}
-            active={location.pathname === '/audit'}
-            onClick={() => navigate('/audit')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
-          />
-          <NavLink
-            label="Reglas de Escaneo"
-            color="blue"
-            leftSection={<IconFilter size={16} stroke={1.5} />}
-            active={location.pathname === '/scan-rules'}
-            onClick={() => navigate('/scan-rules')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
-          />
-          <NavLink 
-            label="Ubicaciones" 
-            color="blue"
-            leftSection={<IconMapPin size={16} stroke={1.5} />}
-            active={location.pathname === '/locations'}
-            onClick={() => navigate('/locations')}
-            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }} />
+          {visibleGroups.map((group) => {
+            const GroupIcon = group.icon;
+            const isActiveGroup = group.id === activeGroupId;
+            return (
+              <NavLink
+                key={group.id}
+                label={group.label}
+                leftSection={<GroupIcon size={17} stroke={1.6} />}
+                active={isActiveGroup}
+                variant={isActiveGroup ? 'filled' : 'subtle'}
+                opened={openGroups[group.id] ?? isActiveGroup}
+                onChange={() => toggleGroup(group.id)}
+              >
+                {group.links.map((link) => {
+                  const LinkIcon = link.icon;
+                  return (
+                    <NavLink
+                      key={link.to}
+                      label={link.label}
+                      leftSection={<LinkIcon size={16} stroke={1.5} />}
+                      active={link.match(location.pathname)}
+                      variant="filled"
+                      onClick={() => go(link.to)}
+                    />
+                  );
+                })}
+              </NavLink>
+            );
+          })}
         </AppShell.Section>
       </AppShell.Navbar>
 

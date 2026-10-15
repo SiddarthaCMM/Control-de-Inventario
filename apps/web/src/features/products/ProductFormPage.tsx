@@ -144,7 +144,7 @@ export default function ProductFormPage() {
                   </Button>
                 </Group>
               ))}
-              <Button variant="subtle" color="blue" leftSection={<IconPlus size={14} />} onClick={() => form.insertListItem('codes', { value: '', format: 'EAN13', isPrimary: false })}>
+              <Button variant="subtle" color="indigo" leftSection={<IconPlus size={14} />} onClick={() => form.insertListItem('codes', { value: '', format: 'EAN13', isPrimary: false })}>
                 Agregar otro código
               </Button>
             </Stack>

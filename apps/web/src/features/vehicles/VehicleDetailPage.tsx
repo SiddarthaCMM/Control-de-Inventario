@@ -62,7 +62,7 @@ export default function VehicleDetailPage() {
           <Title order={3}>Ficha de Motocicleta</Title>
         </Group>
         {canManage && vehicle.status === 'IN_STOCK' && (
-          <Button color="blue" onClick={() => setSaleModalOpen(true)}>Registrar Venta</Button>
+          <Button color="indigo" onClick={() => setSaleModalOpen(true)}>Registrar Venta</Button>
         )}
         {canManage && vehicle.status === 'SOLD' && (
           <Button color="orange" onClick={() => setReturnModalOpen(true)}>Registrar Devolución</Button>

@@ -3,6 +3,8 @@ import { Card, Title, SimpleGrid, Text, Group, Select, Stack, Loader, Center, Ba
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useAdvancedSummary } from './useDashboard';
 import { useCategories } from '@/features/products/useProducts';
+import PageHeader from '@/shared/ui/PageHeader';
+import { chartTickStyle, chartAxisLineStyle, chartTooltipProps, ChartLegendText } from '@/shared/ui/chart-theme';
 
 const PIE_COLORS = ['#8884d8', '#83a6ed', '#8dd1e1', '#82ca9d', '#a2d47c', '#ffc658', '#ff8042', '#ff6363', '#bc5090'];
 
@@ -29,7 +31,7 @@ export default function AdvancedDashboardPage() {
 
   return (
     <div>
-      <Title order={2} mb="md">Dashboard Avanzado</Title>
+      <PageHeader title="Dashboard Avanzado" description="Análisis detallado del inventario y tendencias." />
 
       <Card shadow="sm" padding="lg" radius="md" withBorder mb="xl">
         <Group>
@@ -71,8 +73,8 @@ export default function AdvancedDashboardPage() {
                     <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
-                <Legend />
+                <Tooltip {...chartTooltipProps} />
+                <Legend formatter={(value) => <ChartLegendText value={value} />} />
               </PieChart>
             </ResponsiveContainer>
           ) : <Text c="dimmed">Sin datos</Text>}
@@ -83,9 +85,9 @@ export default function AdvancedDashboardPage() {
           {topProductsData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={topProductsData}>
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
+                <XAxis dataKey="name" tick={chartTickStyle} axisLine={chartAxisLineStyle} tickLine={false} />
+                <YAxis tick={chartTickStyle} axisLine={chartAxisLineStyle} tickLine={false} />
+                <Tooltip {...chartTooltipProps} />
                 <Bar dataKey="Movimientos" fill="#82ca9d" />
               </BarChart>
             </ResponsiveContainer>

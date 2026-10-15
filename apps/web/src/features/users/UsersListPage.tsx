@@ -107,7 +107,7 @@ export default function UsersListPage() {
                     <Table.Td>
                       <Group gap="xs">
                         <Tooltip label="Editar">
-                          <ActionIcon variant="light" color="blue" onClick={() => openEditModal(user)} disabled={isSuperadmin || isSelf}>
+                          <ActionIcon variant="light" color="indigo" onClick={() => openEditModal(user)} disabled={isSuperadmin || isSelf}>
                             <IconEdit size={16} />
                           </ActionIcon>
                         </Tooltip>

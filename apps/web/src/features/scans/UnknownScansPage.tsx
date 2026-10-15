@@ -47,7 +47,7 @@ export default function UnknownScansPage() {
       
       <Card shadow="sm" padding="lg" radius="md" withBorder>
         {scans && scans.length === 0 ? (
-          <Alert color="blue" variant="light">
+          <Alert color="indigo" variant="light">
             No hay códigos pendientes de clasificación. ¡Todo está en orden!
           </Alert>
         ) : (
@@ -71,7 +71,7 @@ export default function UnknownScansPage() {
                       <Button 
                         size="xs" 
                         variant="light" 
-                        color="blue" 
+                        color="indigo" 
                         leftSection={<IconLink size={14} />}
                         onClick={() => setLinkModal(scan.id)}
                       >

@@ -33,7 +33,7 @@ export default function AlertsBell() {
             <Stack gap="xs">
               {alerts && alerts.length === 0 && <Text size="sm" c="dimmed">No hay notificaciones nuevas.</Text>}
               {alerts?.map(alert => (
-                <Group key={alert.id} align="flex-start" justify="space-between" style={{ borderBottom: '1px solid #eee', paddingBottom: 4 }}>
+                <Group key={alert.id} align="flex-start" justify="space-between" style={{ borderBottom: '1px solid var(--mantine-color-default-border)', paddingBottom: 4 }}>
                   <Stack gap={2}>
                     <Badge size="xs" variant="light" color={getAlertColor(alert.type)}>{alert.type.replace(/_/g, ' ')}</Badge>
                     <Text size="xs">{alert.message}</Text>

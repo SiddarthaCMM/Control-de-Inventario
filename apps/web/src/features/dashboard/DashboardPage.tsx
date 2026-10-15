@@ -1,7 +1,10 @@
-import { Card, Title, SimpleGrid, Text, Group, Badge, Table, Loader, Center, Box } from '@mantine/core';
+import { Card, Title, SimpleGrid, Text, Badge, Table, Loader, Center, Box } from '@mantine/core';
 import { IconPackage, IconAlertTriangle, IconX } from '@tabler/icons-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useSummary } from './useDashboard';
+import PageHeader from '@/shared/ui/PageHeader';
+import StatCard from '@/shared/ui/StatCard';
+import { chartTickStyle, chartAxisLineStyle, chartTooltipProps, ChartLegendText } from '@/shared/ui/chart-theme';
 
 export default function DashboardPage() {
   const { data, isLoading } = useSummary();
@@ -19,32 +22,29 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <Title order={2} mb="md">Resumen General</Title>
+      <PageHeader title="Resumen General" description="Estado actual del inventario y actividad reciente." />
 
       <SimpleGrid cols={{ base: 1, xs: 3 }} mb="xl">
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
-          <Group justify="space-between" mb="xs">
-            <Text fw={500} size="sm" c="dimmed">Total de Productos</Text>
-            <IconPackage size={20} color="blue" />
-          </Group>
-          <Text fw={700} size="xl">{data.totalProducts}</Text>
-        </Card>
-
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
-          <Group justify="space-between" mb="xs">
-            <Text fw={500} size="sm" c="dimmed">Stock Bajo</Text>
-            <IconAlertTriangle size={20} color="orange" />
-          </Group>
-          <Text fw={700} size="xl" c="orange">{data.lowStockCount}</Text>
-        </Card>
-
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
-          <Group justify="space-between" mb="xs">
-            <Text fw={500} size="sm" c="dimmed">Agotados</Text>
-            <IconX size={20} color="red" />
-          </Group>
-          <Text fw={700} size="xl" c="red">{data.outOfStockCount}</Text>
-        </Card>
+        <StatCard
+          label="Total de Productos"
+          value={data.totalProducts}
+          icon={<IconPackage size={20} />}
+          iconColor="indigo"
+        />
+        <StatCard
+          label="Stock Bajo"
+          value={data.lowStockCount}
+          icon={<IconAlertTriangle size={20} />}
+          iconColor="orange"
+          valueColor="orange"
+        />
+        <StatCard
+          label="Agotados"
+          value={data.outOfStockCount}
+          icon={<IconX size={20} />}
+          iconColor="red"
+          valueColor="red"
+        />
       </SimpleGrid>
 
       <SimpleGrid cols={{ base: 1, xs: 2 }} mb="xl">
@@ -88,10 +88,10 @@ export default function DashboardPage() {
             <Box h={300}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
+                  <XAxis dataKey="name" tick={chartTickStyle} axisLine={chartAxisLineStyle} tickLine={false} />
+                  <YAxis tick={chartTickStyle} axisLine={chartAxisLineStyle} tickLine={false} />
+                  <Tooltip {...chartTooltipProps} />
+                  <Legend formatter={(value) => <ChartLegendText value={value} />} />
                   <Bar dataKey="Cantidad" fill="#8884d8" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

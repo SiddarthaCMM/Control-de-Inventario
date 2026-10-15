@@ -100,7 +100,7 @@ export default function MovementFormPage() {
               { label: 'Transferencia', value: 'TRANSFER' },
             ]}
             fullWidth
-            color="blue"
+            color="indigo"
           />
 
           <Select
@@ -121,7 +121,7 @@ export default function MovementFormPage() {
           />
 
           {selectedProductData && mode !== 'TRANSFER' && (
-            <Alert icon={<IconAlertCircle size="1rem" />} color="blue" variant="light">
+            <Alert icon={<IconAlertCircle size="1rem" />} color="indigo" variant="light">
               Stock actual total: <strong>{currentStock}</strong> unidades.
             </Alert>
           )}

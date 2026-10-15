@@ -118,7 +118,7 @@ export default function ProductsListPage() {
                           <ActionIcon variant="light" color="gray" onClick={() => navigate(`/products/${product.id}`)}>
                             <IconEye size={16} />
                           </ActionIcon>
-                          <ActionIcon variant="light" color="blue" onClick={() => navigate(`/products/${product.id}/edit`)}>
+                          <ActionIcon variant="light" color="indigo" onClick={() => navigate(`/products/${product.id}/edit`)}>
                             <IconEdit size={16} />
                           </ActionIcon>
                         </Group>

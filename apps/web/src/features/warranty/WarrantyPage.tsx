@@ -89,7 +89,7 @@ export default function WarrantyPage() {
                 <Text size="sm"><strong>Reclamos abiertos:</strong> {searchResult.warranty.openClaims}</Text>
 
                 {searchResult.warranty.customer && (
-                  <Alert color="blue" variant="light" mt="sm" title="Datos del Cliente (Confidencial)">
+                  <Alert color="indigo" variant="light" mt="sm" title="Datos del Cliente (Confidencial)">
                     <Text size="sm">Nombre: {searchResult.warranty.customer.customerName || 'N/A'}</Text>
                     <Text size="sm">Teléfono: {searchResult.warranty.customer.customerPhone || 'N/A'}</Text>
                   </Alert>
@@ -138,7 +138,7 @@ export default function WarrantyPage() {
                           </Group>
                         )}
                         {claim.status === 'APPROVED' && (
-                           <Button size="xs" color="blue" onClick={() => { setModalState({ id: claim.id, action: 'RESOLVED' }); setResolution(''); }}>Marcar Resuelto</Button>
+                           <Button size="xs" color="indigo" onClick={() => { setModalState({ id: claim.id, action: 'RESOLVED' }); setResolution(''); }}>Marcar Resuelto</Button>
                         )}
                       </Table.Td>
                     </Table.Tr>
