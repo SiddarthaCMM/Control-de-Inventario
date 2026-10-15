@@ -1,9 +1,10 @@
-import { AppShell, Burger, Group, NavLink, Text, Button, Box } from '@mantine/core';
+import { AppShell, Burger, Group, NavLink, Text, Button } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconLayoutDashboard, IconPackage, IconLogout } from '@tabler/icons-react';
+import { IconLayoutDashboard, IconPackage, IconLogout, IconUsers } from '@tabler/icons-react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/authStore';
 import { apiClient } from '@/shared/api/api-client';
+
 
 export default function AppLayout() {
   const [opened, { toggle }] = useDisclosure();
@@ -52,6 +53,14 @@ export default function AppLayout() {
             leftSection={<IconPackage size={16} stroke={1.5} />}
             active={location.pathname.startsWith('/products')}
             onClick={() => navigate('/products')}
+          />
+          <NavLink
+            label="Usuarios"
+            color="blue"
+            leftSection={<IconUsers size={16} stroke={1.5} />}
+            active={location.pathname === '/users'}
+            onClick={() => navigate('/users')}
+            style={{ display: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN' ? 'block' : 'none' }}
           />
         </AppShell.Section>
       </AppShell.Navbar>

@@ -8,5 +8,6 @@ import { WarrantyModule } from '../warranty/warranty.module';
   imports: [VehiclesModule, WarrantyModule], 
   controllers: [ScansController],
   providers: [ScansService],
+  exports: [ScansService],
 })
 export class ScansModule {}
