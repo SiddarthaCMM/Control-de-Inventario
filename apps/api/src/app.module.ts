@@ -17,6 +17,7 @@ import { ProductsModule } from './products/products.module';
 import { IdempotencyModule } from './idempotency/idempotency.module';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor'; 
 import { MovementsModule } from './movements/movements.module';
+import { DevicesModule } from './devices/devices.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { MovementsModule } from './movements/movements.module';
     ProductsModule,
     IdempotencyModule,
     MovementsModule,
+    DevicesModule, 
   ],
   controllers: [AppController],
   providers: [

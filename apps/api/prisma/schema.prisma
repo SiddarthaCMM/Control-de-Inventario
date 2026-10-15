@@ -39,6 +39,7 @@ model User {
   updatedAt        DateTime  @updatedAt
 
   @@map("users")
+  deviceRequests DeviceRequest[]
 }
 
 model ProductCategory {
@@ -142,4 +143,24 @@ model Movement {
   @@index([productId, occurredAt])
   @@index([locationId])
   @@map("movements")
+}
+
+model DeviceRequest {
+  id                String   @id @default(uuid())
+  installationId    String
+  deviceName        String
+  responsibleName   String
+  note              String?
+  photo             Bytes?   // Guardamos la foto en la BD (máx 2MB)
+  photoMime         String?
+  photoSize         Int?
+  requestSecretHash String
+  status            String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt         DateTime @default(now())
+  resolvedAt        DateTime?
+  resolvedById      String?
+  resolvedBy        User?    @relation(fields: [resolvedById], references: [id])
+
+  @@index([installationId, status])
+  @@map("device_requests")
 }
