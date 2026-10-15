@@ -23,6 +23,7 @@ import { VehiclesModule } from './vehicles/vehicles.module';
 import { WarrantyModule } from './warranty/warranty.module';
 import { ScansModule } from './scans/scans.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     WarrantyModule,
     ScansModule,
     DashboardModule,
+    UsersModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],
