@@ -9,5 +9,6 @@ import { MovementsModule } from '../movements/movements.module';
   imports: [MovementsModule],
   controllers: [ProductsController, CategoriesController],
   providers: [ProductsService, CategoriesService],
+  exports: [ProductsService],
 })
 export class ProductsModule {}

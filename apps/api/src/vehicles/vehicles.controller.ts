@@ -7,12 +7,17 @@ import { ReturnVehicleDto } from './dto/return-vehicle.dto';
 import { Roles } from '../auth/roles.decorator';
 import { RequireScopes } from '../auth/scopes.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { ProductsService } from '../products/products.service';
 
 @ApiTags('Vehicles')
 @ApiBearerAuth()
 @Controller('vehicles')
 export class VehiclesController {
-  constructor(private readonly service: VehiclesService) {}
+  constructor(
+    private readonly service: VehiclesService,
+    private readonly productsService: ProductsService
+
+  ) {}
 
   @Post()
   @Roles('ADMIN', 'SUPERADMIN')
@@ -77,5 +82,14 @@ export class VehiclesController {
   @ApiOperation({ summary: 'Registrar devolución de motocicleta (Admin)' })
   returnVehicle(@Param('id') id: string, @Body() dto: ReturnVehicleDto, @Req() req: any) {
     return this.service.returnVehicle(id, dto, { id: req.user.id, type: req.user.type });
+  }
+
+  @Get(':id/compatible-products')
+  @RequireScopes('VEHICLE_READ', 'PRODUCT_READ')
+  @ApiOperation({ summary: 'Ver refacciones compatibles con la motocicleta' })
+  async findCompatibleProducts(@Param('id') id: string) {
+    const vehicle = await this.service.findOne(id, { type: 'USER', role: 'SUPERADMIN' });
+    if (!vehicle.modelId) return [];
+    return this.productsService.findCompatibleProducts(vehicle.modelId, vehicle.year);
   }
 }

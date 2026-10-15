@@ -120,4 +120,41 @@ export class ProductsService {
       data: { status: 'INACTIVE' }
     });
   }
+
+  async setCompatibility(productId: string, modelIds: string[]) {
+    await this.findOne(productId);
+    
+    // Eliminar las compatibilidades anteriores y crear las nuevas
+    await this.prisma.productCompatibility.deleteMany({ where: { productId } });
+    
+    if (modelIds.length === 0) return { success: true };
+    
+    await this.prisma.productCompatibility.createMany({
+      data: modelIds.map(modelId => ({ productId, modelId }))
+    });
+
+    return { success: true };
+  }
+
+  async findCompatibleProducts(modelId: string, year?: number) {
+    return this.prisma.product.findMany({
+      where: {
+        status: 'ACTIVE',
+        compatibleModels: {
+          some: {
+            modelId,
+            AND: [
+              year ? { OR: [{ yearFrom: null }, { yearFrom: { lte: year } }] } : {},
+              year ? { OR: [{ yearTo: null }, { yearTo: { gte: year } }] } : {}
+            ]
+          }
+        }
+      },
+      include: { 
+        codes: true, 
+        stock: true,
+        compatibleModels: { include: { model: true } } 
+      }
+    });
+  }
 }

@@ -18,6 +18,7 @@ export class SeedService implements OnModuleInit {
     await this.ensureCategoriesExist();
     await this.ensureProductsExist();
     await this.ensureVehiclesExist();
+    await this.ensureVehicleModelsExist();
     this.logger.log('Semilla de demostración verificada/completada');
   }
 
@@ -178,4 +179,28 @@ export class SeedService implements OnModuleInit {
     }
     this.logger.log('Vehículos de demostración verificados/creados');
   }
+
+  private async ensureVehicleModelsExist() {
+    const modelsToSeed = [
+      { brand: 'Marca Demo', model: 'Modelo 150', yearFrom: 2020, yearTo: 2026 },
+      { brand: 'Marca Demo', model: 'Modelo 200', yearFrom: 2022, yearTo: 2026 },
+    ];
+
+    for (const m of modelsToSeed) {
+      const existing = await this.prisma.vehicleModel.findFirst({
+        where: { brand: m.brand, model: m.model, yearFrom: m.yearFrom, yearTo: m.yearTo }
+      });
+      if (existing) continue;
+
+      const createdModel = await this.prisma.vehicleModel.create({ data: m });
+      
+      // Vincular las motos existentes a estos modelos
+      await this.prisma.vehicleUnit.updateMany({
+        where: { brand: m.brand, model: m.model },
+        data: { modelId: createdModel.id }
+      });
+    }
+    this.logger.log('Modelos de motocicleta verificados/creados');
+  }
+  
 }

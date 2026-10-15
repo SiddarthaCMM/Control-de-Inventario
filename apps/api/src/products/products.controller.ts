@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Query, UseGuards, Put } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery} from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -7,6 +7,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { MovementsService } from '../movements/movements.service';
 import { RequireScopes } from '../auth/scopes.decorator';
+import { SetCompatibilityDto } from './dto/set-compatibility.dto';
 
 @ApiTags('Products')
 @ApiBearerAuth()
@@ -26,25 +27,27 @@ export class ProductsController {
   }
 
   @Get()
-  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Listar productos' })
-  // Agregamos estos decoradores para decirle a Swagger que son opcionales:
   @ApiQuery({ name: 'q', required: false, type: String })
   @ApiQuery({ name: 'categoryId', required: false, type: String })
   @ApiQuery({ name: 'status', required: false, type: String })
-  @ApiQuery({ name: 'page', required: false, type: Number })
-  @ApiQuery({ name: 'limit', required: false, type: Number })
-  findAll(
+  @ApiQuery({ name: 'compatibleWith', required: false, type: String, description: 'Filtrar por ID de modelo de moto' })
+  @ApiQuery({ name: 'year', required: false, type: Number })
+  async findAll(
     @Query('q') q?: string,
     @Query('categoryId') categoryId?: string,
     @Query('status') status?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query('compatibleWith') compatibleWith?: string,
+    @Query('year') year?: string,
   ) {
+    // Si se filtra por compatibilidad, usamos la lógica especial
+    if (compatibleWith) {
+      return this.service.findCompatibleProducts(compatibleWith, year ? Number(year) : undefined);
+    }
+    
     return this.service.findAll({
       q, categoryId, status,
-      page: page ? Number(page) : 1,
-      limit: limit ? Number(limit) : 20
+      page: 1, limit: 100 // Por simplicidad en el filtro, se puede paginar luego
     });
   }
 
@@ -82,5 +85,13 @@ export class ProductsController {
   @ApiOperation({ summary: 'Obtener existencias de un producto' })
   getStock(@Param('id') id: string) {
     return this.movementsService.getProductStock(id);
+  }
+
+  @Put(':id/compatibility')
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Asignar modelos compatibles (Admin)' })
+  setCompatibility(@Param('id') id: string, @Body() dto: SetCompatibilityDto) {
+    return this.service.setCompatibility(id, dto.modelIds);
   }
 }

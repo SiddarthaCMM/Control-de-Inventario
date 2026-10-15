@@ -77,6 +77,7 @@ model Product {
 
   category ProductCategory @relation(fields: [categoryId], references: [id])
   codes    ProductCode[]
+  compatibleModels ProductCompatibility[]
 
   @@index([categoryId])
   @@map("products")
@@ -191,12 +192,11 @@ model Device {
   @@map("devices")
 }
 
-// Agrega estos nuevos modelos al final:
 model VehicleUnit {
   id                 String   @id @default(uuid())
   vin                String   @unique
   brand              String
-  model              String
+  model              String   // <--- ¡Este campo faltaba!
   year               Int
   color              String?
   locationId         String
@@ -214,12 +214,16 @@ model VehicleUnit {
   customerPhone      String?
   warrantyVoidReason String?
   
+  // Nueva relación con el catálogo de modelos
+  modelId             String?  // <--- Agregado
+  vehicleModel        VehicleModel? @relation(fields: [modelId], references: [id]) // <--- Agregado
+
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
   location  Location       @relation(fields: [locationId], references: [id])
   events    VehicleEvent[]
-  claims WarrantyClaim[]
+  claims    WarrantyClaim[]
 
   @@index([brand, model])
   @@map("vehicle_units")
@@ -278,4 +282,35 @@ model Scan {
 
   @@index([actorId])
   @@map("scans")
+}
+
+model VehicleModel {
+  id        String   @id @default(uuid())
+  brand     String
+  model     String
+  yearFrom  Int?
+  yearTo    Int?
+  engineCc  Int?
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  units              VehicleUnit[]
+  compatibleProducts ProductCompatibility[]
+
+  @@unique([brand, model, yearFrom, yearTo])
+  @@map("vehicle_models")
+}
+
+model ProductCompatibility {
+  productId String
+  modelId   String
+  yearFrom  Int?
+  yearTo    Int?
+
+  product Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  model   VehicleModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@id([productId, modelId])
+  @@map("product_compatibility")
 }
