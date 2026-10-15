@@ -18,6 +18,7 @@ import ProductLabelsPage from '@/features/products/ProductLabelsPage';
 import AdvancedDashboardPage from '@/features/dashboard/AdvancedDashboardPage';
 import CatalogsPage from '@/features/catalogs/CatalogsPage';
 import ImportsPage from '@/features/imports/ImportsPage';
+import UnknownScansPage from '@/features/scans/UnknownScansPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -53,6 +54,7 @@ export const routes: RouteObject[] = [
       { path: 'dashboard/advanced', element: <AdvancedDashboardPage /> },
       { path: 'catalogs', element: <CatalogsPage /> },
       { path: 'imports', element: <ImportsPage /> },
+      { path: 'scans/unknown', element: <UnknownScansPage /> },
     ],
   },
 ];
