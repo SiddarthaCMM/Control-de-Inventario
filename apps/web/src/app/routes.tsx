@@ -16,6 +16,7 @@ import WarrantyPage from '@/features/warranty/WarrantyPage';
 import ProductDetailPage from '@/features/products/ProductDetailPage';
 import ProductLabelsPage from '@/features/products/ProductLabelsPage';
 import AdvancedDashboardPage from '@/features/dashboard/AdvancedDashboardPage';
+import CatalogsPage from '@/features/catalogs/CatalogsPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -49,6 +50,7 @@ export const routes: RouteObject[] = [
       { path: 'devices', element: <DevicesPage /> },
       { path: 'warranty', element: <WarrantyPage /> },
       { path: 'dashboard/advanced', element: <AdvancedDashboardPage /> },
+      { path: 'catalogs', element: <CatalogsPage /> },
     ],
   },
 ];
