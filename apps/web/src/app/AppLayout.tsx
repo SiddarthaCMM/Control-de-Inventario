@@ -4,6 +4,7 @@ import { IconLayoutDashboard, IconChartBar, IconPackage, IconLogout, IconUsers, 
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/authStore';
 import { apiClient } from '@/shared/api/api-client';
+import AlertsBell from '@/features/alerts/AlertsBell';
 
 
 export default function AppLayout() {
@@ -30,6 +31,7 @@ export default function AppLayout() {
           <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
           <Text fw={700}>Refaccionaria Inventario</Text>
           <Group>
+            <AlertsBell />
             <Text size="sm" c="dimmed" visibleFrom="sm">{user?.email}</Text>
             <Button variant="subtle" color="red" size="xs" leftSection={<IconLogout size={14} />} onClick={handleLogout}>
               Salir
