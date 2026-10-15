@@ -32,6 +32,7 @@ import { AlertsModule } from './alerts/alerts.module';
 import { AuditModule } from './audit/audit.module';
 import { ImportsModule } from './imports/imports.module';
 import { AuditInterceptor } from './audit/audit.interceptor';
+import { ScanRulesModule } from './scan-rules/scan-rules.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { AuditInterceptor } from './audit/audit.interceptor';
     SyncModule,
     AuditModule,
     ImportsModule,
+    ScanRulesModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],

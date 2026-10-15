@@ -280,6 +280,9 @@ model Scan {
   vehicleId       String?
   actorType       String   @default("DEVICE")
   actorId         String
+  reviewStatus    String   @default("PENDING_REVIEW") // PENDING_REVIEW, RESOLVED, IGNORED (API-20)
+  reviewedById    String?
+  reviewedAt      DateTime?
   scannedAt       DateTime @default(now())
   createdAt       DateTime @default(now())
   clientScanId    String?  @unique
@@ -372,4 +375,20 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@index([entity, createdAt])
   @@map("audit_logs")
+}
+
+// Agrega este nuevo modelo al final:
+model ScanRule {
+  id          String   @id @default(uuid())
+  name        String
+  matchType   String   // EXACT, PREFIX, REGEX, JSON_PATH, URL_PATTERN
+  pattern     String
+  extraction  String?
+  targetKind   String   // PRODUCT, VEHICLE, LOCATION, LOT, STRUCTURED, IGNORE
+  order       Int      @default(0)
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("scan_rules")
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { VehiclesService } from '../vehicles/vehicles.service';
 import { WarrantyService } from '../warranty/warranty.service';
@@ -14,9 +14,9 @@ export class ScansService {
     private alertsService: AlertsService
   ) {}
 
-  // Normaliza el valor: trim, mayúsculas, sin espacios, guiones ni asteriscos
+  // Normaliza el valor: trim, mayúsculas, sin espacios, guiones ni asteriscos, y Unicode NFC
   private normalizeValue(raw: string): string {
-    return raw.trim().toUpperCase().replace(/[\s\-\*]/g, '');
+    return raw.trim().toUpperCase().normalize('NFC').replace(/[\s\-\*]/g, '');
   }
 
   // Verifica si tiene forma de VIN (17 alfanuméricos sin I, O, Q)
@@ -52,8 +52,21 @@ export class ScansService {
     let vehicleData: any = null;
     let warrantyData: any = null;
 
-    // 1. Si tiene forma de VIN, buscar en vehículos primero
-    if (this.isVinFormat(normalized)) {
+    // 0. Aplicar reglas de interpretación (API-21)
+    const rules = await this.prisma.scanRule.findMany({ where: { enabled: true }, orderBy: { order: 'asc' } });
+    for (const rule of rules) {
+      if (rule.matchType === 'EXACT' && normalized === rule.pattern.toUpperCase()) {
+        kind = rule.targetKind;
+        break;
+      }
+      if (rule.matchType === 'PREFIX' && normalized.startsWith(rule.pattern.toUpperCase())) {
+        kind = rule.targetKind;
+        if (kind === 'IGNORE') break;
+      }
+    }
+
+    // 1. Si las reglas no lo capturaron, y tiene forma de VIN, buscar en vehículos (API-32)
+    if (kind === 'UNKNOWN' && this.isVinFormat(normalized)) {
       const vehicle = await this.prisma.vehicleUnit.findUnique({
         where: { vin: normalized },
         include: { location: true }
@@ -89,6 +102,7 @@ export class ScansService {
             actorType: actor.type,
             actorId: actor.id,
             clientScanId: dto.clientScanId,
+            reviewStatus: 'RESOLVED'
           }
         });
         
@@ -130,6 +144,7 @@ export class ScansService {
         actorType: actor.type,
         actorId: actor.id,
         clientScanId: dto.clientScanId,
+        reviewStatus: kind === 'UNKNOWN' ? 'PENDING_REVIEW' : 'RESOLVED'
       }
     });
 
@@ -153,5 +168,52 @@ export class ScansService {
       vehicle: vehicleData,
       warranty: warrantyData,
     };
+  }
+
+  // --- Métodos para API-20 (Clasificación de códigos desconocidos) ---
+
+  async findUnknownScans(params: { page?: number; limit?: number }) {
+    const { page = 1, limit = 20 } = params;
+    const where = { kind: 'UNKNOWN', reviewStatus: 'PENDING_REVIEW' };
+    const [data, total] = await Promise.all([
+      this.prisma.scan.findMany({ where, skip: (page - 1) * limit, take: limit, orderBy: { createdAt: 'desc' } }),
+      this.prisma.scan.count({ where })
+    ]);
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  }
+
+  async classifyScan(scanId: string, dto: { action: string; productId?: string; newProductData?: any }, adminId: string) {
+    const scan = await this.prisma.scan.findUnique({ where: { id: scanId } });
+    if (!scan) throw new NotFoundException('Escaneo no encontrado');
+    if (scan.reviewStatus === 'RESOLVED' || scan.reviewStatus === 'IGNORED') {
+      throw new ConflictException('El escaneo ya fue clasificado');
+    }
+
+    if (dto.action === 'LINK_TO_PRODUCT') {
+      if (!dto.productId) throw new BadRequestException('Se requiere productId para vincular');
+      
+      // Verificar que el código no exista ya en otro producto
+      const existingCode = await this.prisma.productCode.findUnique({ where: { value: scan.normalizedValue } });
+      if (existingCode) throw new ConflictException('El código ya está vinculado a otro producto');
+
+      await this.prisma.productCode.create({
+        data: { value: scan.normalizedValue, productId: dto.productId, kind: 'ALTERNATE' }
+      });
+      
+      return this.prisma.scan.update({
+        where: { id: scanId },
+        data: { kind: 'PRODUCT', productId: dto.productId, reviewStatus: 'RESOLVED', reviewedById: adminId, reviewedAt: new Date() }
+      });
+    }
+
+    if (dto.action === 'IGNORE') {
+      return this.prisma.scan.update({
+        where: { id: scanId },
+        data: { reviewStatus: 'IGNORED', reviewedById: adminId, reviewedAt: new Date() }
+      });
+    }
+
+    // CREATE_PRODUCT y CREATE_VEHICLE se pueden implementar aquí si se desea en el futuro.
+    throw new BadRequestException('Acción no soportada');
   }
 }
