@@ -5,13 +5,15 @@ import { AdjustStockDto } from './dto/adjust-stock.dto';
 import { TransferStockDto } from './dto/transfer-stock.dto';
 import { ApiException } from '../common/exceptions/api-exception';
 import { BusinessRulesService } from '../business-rules/business-rules.service';
+import { AlertsService } from '../alerts/alerts.service'
 import { randomUUID } from 'crypto';
 
 @Injectable()
 export class MovementsService {
   constructor(
     private prisma: PrismaService,
-    private rulesService: BusinessRulesService
+    private rulesService: BusinessRulesService,
+    private alertsService: AlertsService
   ) {}
 
   async create(dto: CreateMovementDto, actor: { id: string; type: string }) {
@@ -57,6 +59,17 @@ export class MovementsService {
           actorId: actor.id,
         }
       });
+      
+      // Verificar si el stock quedó bajo
+      const product = await tx.product.findUnique({ where: { id: dto.productId } });
+      // Cambiamos la condición para validar que product exista y tenga minStock
+      if (product && product.minStock !== null && stockAfter <= product.minStock) {
+        await this.alertsService.createAlert(
+          'LOW_STOCK', 
+          `Stock bajo: ${product.name} (${stockAfter} unidades)`,
+          dto.productId
+        );
+      }
 
       return movement;
     });

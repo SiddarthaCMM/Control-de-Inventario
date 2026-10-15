@@ -2,13 +2,17 @@ import { Injectable, BadRequestException, ConflictException, NotFoundException, 
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateDeviceRequestDto } from './dto/create-device-request.dto';
 import { ApproveDeviceDto } from './dto/approve-device.dto';
+import { AlertsService } from '../alerts/alerts.service';
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
 import * as Multer from 'multer';
 
 @Injectable()
 export class DevicesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private alertsService: AlertsService
+  ) {}
 
   // Validar "Magic Numbers" de la imagen (firma real del archivo)
   private validateImageSignature(file: Express.Multer.File) {
@@ -62,6 +66,12 @@ export class DevicesService {
         requestSecretHash,
       }
     });
+
+    await this.alertsService.createAlert(
+      'DEVICE_REQUEST_PENDING',
+      `Nueva solicitud de acceso: ${dto.deviceName} (${dto.responsibleName})`,
+      request.id
+    );
 
     // El requestSecret se devuelve SOLO esta vez
     return {

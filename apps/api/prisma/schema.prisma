@@ -340,3 +340,18 @@ model PendingApproval {
   
   @@map("pending_approvals")
 }
+
+// Agrega este modelo al final:
+model Alert {
+  id          String    @id @default(uuid())
+  type        String    // LOW_STOCK, DEVICE_REQUEST_PENDING, UNKNOWN_CODE, etc.
+  referenceId String?   // ID del producto, solicitud, etc.
+  message     String
+  isRead      Boolean   @default(false)
+  readAt      DateTime?
+  readById    String?
+  createdAt   DateTime  @default(now())
+
+  @@index([type, isRead])
+  @@map("alerts")
+}

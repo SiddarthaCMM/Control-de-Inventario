@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { VehiclesService } from '../vehicles/vehicles.service';
 import { WarrantyService } from '../warranty/warranty.service';
+import { AlertsService } from '../alerts/alerts.service';
 import { ScanDto } from './dto/scan.dto';
 
 @Injectable()
@@ -10,6 +11,7 @@ export class ScansService {
     private prisma: PrismaService,
     private vehiclesService: VehiclesService,
     private warrantyService: WarrantyService,
+    private alertsService: AlertsService
   ) {}
 
   // Normaliza el valor: trim, mayúsculas, sin espacios, guiones ni asteriscos
@@ -101,6 +103,7 @@ export class ScansService {
       }
     }
 
+
     // 4. Guardar el escaneo
     const scan = await this.prisma.scan.create({
       data: {
@@ -115,6 +118,15 @@ export class ScansService {
         clientScanId: dto.clientScanId,
       }
     });
+
+    // Generar alerta si es desconocido (DESPUÉS de crear el scan)
+    if (kind === 'UNKNOWN') {
+      await this.alertsService.createAlert(
+        'UNKNOWN_CODE',
+        `Código escaneado no reconocido: ${rawValue}`,
+        scan.id
+      );
+    }
 
     // 5. Devolver respuesta unificada
     return {

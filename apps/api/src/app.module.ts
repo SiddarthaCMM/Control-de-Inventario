@@ -27,6 +27,7 @@ import { UsersModule } from './users/users.module';
 import { VehicleModelsModule } from './vehicle-models/vehicle-models.module';
 import { BusinessRulesModule } from './business-rules/business-rules.module';
 import { LocationsModule } from './locations/locations.module';
+import { AlertsModule } from './alerts/alerts.module';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { LocationsModule } from './locations/locations.module';
     VehicleModelsModule,
     LocationsModule,
     BusinessRulesModule,
+    AlertsModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],

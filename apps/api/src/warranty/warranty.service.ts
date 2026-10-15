@@ -2,10 +2,14 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateClaimDto } from './dto/create-claim.dto';
 import { ResolveClaimDto } from './dto/resolve-claim.dto';
+import { AlertsService } from '../alerts/alerts.service';
 
 @Injectable()
 export class WarrantyService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private alertsService: AlertsService
+  ) {}
 
   // Cálculo puro en el servidor (Regla de oro)
   async getWarrantyStatus(unitId: string, actor: any) {
@@ -70,6 +74,12 @@ export class WarrantyService {
           status: 'OPEN'
         }
       });
+
+      await this.alertsService.createAlert(
+        'WARRANTY_CLAIM_OPENED',
+        `Nuevo reclamo de garantía para la unidad ${vehicle.vin}`,
+        claim.id
+      );
 
       await tx.vehicleEvent.create({
         data: {
