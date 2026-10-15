@@ -30,6 +30,7 @@ import { LocationsModule } from './locations/locations.module';
 import { SyncModule } from './sync/sync.module';
 import { AlertsModule } from './alerts/alerts.module';
 import { AuditModule } from './audit/audit.module';
+import { ImportsModule } from './imports/imports.module';
 import { AuditInterceptor } from './audit/audit.interceptor';
 
 @Module({
@@ -67,6 +68,7 @@ import { AuditInterceptor } from './audit/audit.interceptor';
     AlertsModule,
     SyncModule,
     AuditModule,
+    ImportsModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],
