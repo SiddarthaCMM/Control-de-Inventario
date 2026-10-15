@@ -9,6 +9,7 @@ import MovementFormPage from '@/features/movements/MovementFormPage';
 import VehiclesListPage from '@/features/vehicles/VehiclesListPage';
 import VehicleFormPage from '@/features/vehicles/VehicleFormPage';
 import VehicleDetailPage from '@/features/vehicles/VehicleDetailPage';
+import ProductFormPage from '@/features/products/ProductFormPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -33,6 +34,9 @@ export const routes: RouteObject[] = [
       { path: 'vehicles', element: <VehiclesListPage /> },
       { path: 'vehicles/new', element: <VehicleFormPage /> },
       { path: 'vehicles/:id', element: <VehicleDetailPage /> },
+      { path: 'products', element: <ProductsListPage /> },
+      { path: 'products/new', element: <ProductFormPage /> },
+      { path: 'products/:id/edit', element: <ProductFormPage /> },
     ],
   },
 ];

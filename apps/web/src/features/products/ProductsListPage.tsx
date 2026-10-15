@@ -1,10 +1,13 @@
 import { useState, useCallback } from 'react';
-import { Card, Table, TextInput, Select, Group, Pagination, Title, Loader, Center, Badge, Text } from '@mantine/core';
+import { useNavigate } from 'react-router-dom';
+import { Card, Table, TextInput, Select, Group, Pagination, Title, Loader, Center, Badge, Text, Button, ActionIcon } from '@mantine/core';
+import { IconPlus, IconEdit } from '@tabler/icons-react';
 import { useProducts } from './useProducts';
 import { Product } from './products.service';
 import { debounce } from 'lodash';
 
 export default function ProductsListPage() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -12,7 +15,6 @@ export default function ProductsListPage() {
 
   const { data, isLoading } = useProducts({ q: debouncedSearch, page, limit: 10, status });
 
-  // Debounce para la búsqueda (esperar a que el usuario deje de escribir)
   const handleSearch = useCallback(
     debounce((value: string) => {
       setDebouncedSearch(value);
@@ -27,7 +29,12 @@ export default function ProductsListPage() {
 
   return (
     <div>
-      <Title order={2} mb="md">Productos</Title>
+      <Group justify="space-between" mb="md">
+        <Title order={2}>Productos</Title>
+        <Button leftSection={<IconPlus size={16} />} onClick={() => navigate('/products/new')}>
+          Nuevo Producto
+        </Button>
+      </Group>
       
       <Card shadow="sm" padding="lg" radius="md" withBorder>
         <Group justify="space-between" mb="md">
@@ -67,6 +74,7 @@ export default function ProductsListPage() {
                   <Table.Th>Códigos</Table.Th>
                   <Table.Th>Existencias</Table.Th>
                   <Table.Th>Estado</Table.Th>
+                  <Table.Th>Acciones</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -92,6 +100,11 @@ export default function ProductsListPage() {
                           {product.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
                         </Badge>
                       </Table.Td>
+                      <Table.Td>
+                        <ActionIcon variant="light" color="blue" onClick={() => navigate(`/products/${product.id}/edit`)}>
+                          <IconEdit size={16} />
+                        </ActionIcon>
+                      </Table.Td>
                     </Table.Tr>
                   );
                 })}
@@ -102,7 +115,7 @@ export default function ProductsListPage() {
               <Group justify="center" mt="md">
                 <Pagination 
                   total={data.meta.totalPages} 
-                  value={page} // <-- Cambiado de 'page' a 'value'
+                  value={page} 
                   onChange={setPage} 
                 />
               </Group>
