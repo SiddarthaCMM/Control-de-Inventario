@@ -3,8 +3,9 @@ import { fetchProducts, fetchCategories } from './products.service';
 import { useMutation } from '@tanstack/react-query';
 import { createProduct, updateProduct, fetchProductById, ProductInput } from './products.service';
 import { notifications } from '@mantine/notifications';
+import { setProductCompatibility } from './products.service';
 
-export const useProducts = (params: { q?: string; page?: number; limit?: number; status?: string | null }) => {
+export const useProducts = (params: { q?: string; page?: number; limit?: number; status?: string | null; compatibleWith?: string; year?: number }) => {
   return useQuery({
     queryKey: ['products', params],
     queryFn: () => fetchProducts(params),
@@ -52,5 +53,12 @@ export const useUpdateProduct = () => {
     onError: (error: any) => {
       notifications.show({ title: 'Error', message: error.response?.data?.message || 'No se pudo actualizar', color: 'red' });
     }
+  });
+};
+
+export const useSetCompatibility = () => {
+  return useMutation({
+    mutationFn: ({ productId, modelIds }: { productId: string; modelIds: string[] }) => 
+      setProductCompatibility(productId, modelIds),
   });
 };

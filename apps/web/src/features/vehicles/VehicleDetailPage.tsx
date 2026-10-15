@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Card, Title, Stack, Group, Text, Badge, Button, Divider, Timeline, Modal, TextInput, NumberInput, Textarea } from '@mantine/core';
-import { IconArrowLeft, IconPoint } from '@tabler/icons-react';
+import { Card, Title, Stack, Group, Text, Badge, Button, Divider, Timeline, Modal, TextInput, NumberInput, Textarea, Loader, Center } from '@mantine/core';
+import { IconArrowLeft, IconCircleCheck, IconPoint } from '@tabler/icons-react';
 import { useVehicle, useSaleVehicle, useReturnVehicle } from './useVehicles';
 import { useAuthStore } from '@/features/auth/authStore';
+import { apiClient } from '@/shared/api/api-client';
 
 export default function VehicleDetailPage() {
   const { id } = useParams();
@@ -24,9 +25,19 @@ export default function VehicleDetailPage() {
   // Return form state
   const [returnReason, setReturnReason] = useState('');
 
+  // WEB-11: Estado para refacciones compatibles
+  const [compatibleProducts, setCompatibleProducts] = useState<any[]>([]);
+
   const canManage = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
-  if (isLoading) return <div>Cargando...</div>;
+  // WEB-11: Cargar refacciones compatibles cuando la moto se cargue
+  useEffect(() => {
+    if (vehicle) {
+      apiClient.get(`/vehicles/${vehicle.id}/compatible-products`).then(res => setCompatibleProducts(res.data));
+    }
+  }, [vehicle]);
+
+  if (isLoading) return <Center h={300}><Loader /></Center>;
   if (!vehicle) return <div>No se encontró la motocicleta</div>;
 
   const handleSale = () => {
@@ -83,17 +94,36 @@ export default function VehicleDetailPage() {
           </Stack>
         </Card>
 
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
-          <Title order={4} mb="md">Línea de Tiempo (Eventos)</Title>
-          <Timeline active={vehicle.events.length - 1} bulletSize={16} lineWidth={2}>
-            {vehicle.events.map((event) => (
-              <Timeline.Item key={event.id} bullet={<IconPoint size={8} />} title={event.type.replace('_', ' ')}>
-                <Text size="xs" c="dimmed">{new Date(event.occurredAt).toLocaleString()}</Text>
-                {event.reason && <Text size="sm">{event.reason}</Text>}
-              </Timeline.Item>
-            ))}
-          </Timeline>
-        </Card>
+        <Stack gap="md">
+          <Card shadow="sm" padding="lg" radius="md" withBorder>
+            <Title order={4} mb="md">Línea de Tiempo (Eventos)</Title>
+            <Timeline active={vehicle.events.length - 1} bulletSize={16} lineWidth={2}>
+              {vehicle.events.map((event) => (
+                <Timeline.Item key={event.id} bullet={<IconPoint size={8} />} title={event.type.replace('_', ' ')}>
+                  <Text size="xs" c="dimmed">{new Date(event.occurredAt).toLocaleString()}</Text>
+                  {event.reason && <Text size="sm">{event.reason}</Text>}
+                </Timeline.Item>
+              ))}
+            </Timeline>
+          </Card>
+
+          {/* WEB-11: Card de Refacciones Compatibles */}
+          <Card shadow="sm" padding="lg" radius="md" withBorder>
+            <Title order={4} mb="md">Refacciones Compatibles</Title>
+            {compatibleProducts.length === 0 ? (
+              <Text size="sm" c="dimmed">No hay refacciones asignadas a este modelo.</Text>
+            ) : (
+              compatibleProducts.map(p => (
+                <Group key={p.id} justify="space-between" mb="xs">
+                  <Text size="sm">{p.name} <Text size="xs" c="dimmed" span>({p.sku})</Text></Text>
+                  <Text size="sm" fw={700} c="green">
+                    {p.stock?.reduce((sum: number, s: any) => sum + s.quantity, 0) || 0} pzs
+                  </Text>
+                </Group>
+              ))
+            )}
+          </Card>
+        </Stack>
       </div>
 
       {/* Modal de Venta */}

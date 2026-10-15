@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, Table, TextInput, Select, Group, Pagination, Title, Loader, Center, Badge, Text, Button, ActionIcon } from '@mantine/core';
 import { IconPlus, IconEdit, IconEye } from '@tabler/icons-react';
 import { useProducts } from './useProducts';
+import { useVehicleModels } from '@/features/catalogs/useCatalogs';
 import { Product } from './products.service';
 import { debounce } from 'lodash';
 
@@ -12,8 +13,10 @@ export default function ProductsListPage() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<string | null>('ACTIVE');
+  const [compatibleWith, setCompatibleWith] = useState<string | null>('');
 
-  const { data, isLoading } = useProducts({ q: debouncedSearch, page, limit: 10, status });
+  const { data, isLoading } = useProducts({ q: debouncedSearch, page, limit: 10, status, compatibleWith: compatibleWith || undefined });
+  const { data: vehicleModels } = useVehicleModels();
 
   const handleSearch = useCallback(
     debounce((value: string) => {
@@ -45,20 +48,30 @@ export default function ProductsListPage() {
               setSearch(e.target.value);
               handleSearch(e.target.value);
             }}
-            style={{ width: 300 }}
+            style={{ width: 260 }}
           />
-          <Select
-            placeholder="Estado"
-            value={status}
-            onChange={(val) => { setStatus(val); setPage(1); }}
-            data={[
-              { value: 'ACTIVE', label: 'Activos' },
-              { value: 'INACTIVE', label: 'Inactivos' },
-              { value: '', label: 'Todos' },
-            ]}
-            clearable
-            style={{ width: 150 }}
-          />
+          <Group>
+            <Select
+              placeholder="Compatible con moto"
+              value={compatibleWith}
+              onChange={(val) => { setCompatibleWith(val); setPage(1); }}
+              data={vehicleModels?.map(m => ({ value: m.id, label: `${m.brand} ${m.model}` })) || []}
+              clearable
+              style={{ width: 180 }}
+            />
+            <Select
+              placeholder="Estado"
+              value={status}
+              onChange={(val) => { setStatus(val); setPage(1); }}
+              data={[
+                { value: 'ACTIVE', label: 'Activos' },
+                { value: 'INACTIVE', label: 'Inactivos' },
+                { value: '', label: 'Todos' },
+              ]}
+              clearable
+              style={{ width: 120 }}
+            />
+          </Group>
         </Group>
 
         {isLoading ? (

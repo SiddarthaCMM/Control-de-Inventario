@@ -35,14 +35,15 @@ export interface PaginatedProducts {
   meta: { page: number; limit: number; total: number; totalPages: number };
 }
 
-export const fetchProducts = async (params: { q?: string; page?: number; limit?: number; status?: string | null }) => {
-  // Si status es "" o null, no lo enviamos para que el backend traiga todos
+export const fetchProducts = async (params: { q?: string; page?: number; limit?: number; status?: string | null; compatibleWith?: string; year?: number }) => {
   const { data } = await apiClient.get<PaginatedProducts>('/products', { 
     params: {
       q: params.q,
       page: params.page,
       limit: params.limit,
-      status: params.status || undefined
+      status: params.status || undefined,
+      compatibleWith: params.compatibleWith || undefined,
+      year: params.year
     } 
   });
   return data;
@@ -79,5 +80,10 @@ export const createProduct = async (payload: ProductInput) => {
 
 export const updateProduct = async (id: string, payload: Partial<ProductInput>) => {
   const { data } = await apiClient.patch(`/products/${id}`, payload);
+  return data;
+};
+
+export const setProductCompatibility = async (productId: string, modelIds: string[]) => {
+  const { data } = await apiClient.put(`/products/${productId}/compatibility`, { modelIds });
   return data;
 };
