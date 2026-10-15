@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createMovement } from './movements.service';
 import { notifications } from '@mantine/notifications';
+import { useQuery } from '@tanstack/react-query';
+import { fetchMovements } from './movements.service';
 
 export const useCreateMovement = () => {
   const queryClient = useQueryClient();
@@ -32,5 +34,12 @@ export const useCreateMovement = () => {
       
       notifications.show({ title: 'Error', message, color: 'red' });
     }
+  });
+};
+
+export const useMovements = (params: { type?: string; page?: number }) => {
+  return useQuery({
+    queryKey: ['movements', params],
+    queryFn: () => fetchMovements({ ...params, limit: 15 }),
   });
 };

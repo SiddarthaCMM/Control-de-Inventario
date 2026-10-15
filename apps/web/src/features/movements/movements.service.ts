@@ -12,3 +12,21 @@ export const createMovement = async (payload: any, idempotencyKey: string) => {
   });
   return data;
 };
+
+export interface Movement {
+  id: string;
+  type: string;
+  quantity: number;
+  reason: string | null;
+  stockBefore: number;
+  stockAfter: number;
+  actorType: string;
+  actorId: string;
+  occurredAt: string;
+  product: { name: string; sku: string } | null;
+}
+
+export const fetchMovements = async (params: { type?: string; page?: number; limit?: number }) => {
+  const { data } = await apiClient.get<{ data: Movement[]; meta: any }>('/movements', { params });
+  return data;
+};
