@@ -137,7 +137,7 @@ export class ProductsService {
   }
 
   async findCompatibleProducts(modelId: string, year?: number) {
-    return this.prisma.product.findMany({
+    const products = await this.prisma.product.findMany({
       where: {
         status: 'ACTIVE',
         compatibleModels: {
@@ -153,8 +153,15 @@ export class ProductsService {
       include: { 
         codes: true, 
         stock: true,
+        category: true,
         compatibleModels: { include: { model: true } } 
       }
     });
+
+    // Devolver en el mismo formato paginado que el resto de la API
+    return {
+      data: products,
+      meta: { total: products.length, totalPages: 1 }
+    };
   }
 }
