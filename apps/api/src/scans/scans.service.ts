@@ -1,0 +1,101 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { VehiclesService } from '../vehicles/vehicles.service';
+import { WarrantyService } from '../warranty/warranty.service';
+import { ScanDto } from './dto/scan.dto';
+
+@Injectable()
+export class ScansService {
+  constructor(
+    private prisma: PrismaService,
+    private vehiclesService: VehiclesService,
+    private warrantyService: WarrantyService,
+  ) {}
+
+  // Normaliza el valor: trim, mayúsculas, sin espacios, guiones ni asteriscos
+  private normalizeValue(raw: string): string {
+    return raw.trim().toUpperCase().replace(/[\s\-\*]/g, '');
+  }
+
+  // Verifica si tiene forma de VIN (17 alfanuméricos sin I, O, Q)
+  private isVinFormat(value: string): boolean {
+    return /^[A-HJ-NPR-Z0-9]{17}$/.test(value);
+  }
+
+  async interpret(dto: ScanDto, actor: any) {
+    const rawValue = dto.rawValue;
+    const normalized = this.normalizeValue(rawValue);
+
+    // Si se reenvía el mismo clientScanId, devolver el escaneo original
+    if (dto.clientScanId) {
+      const existing = await this.prisma.scan.findUnique({ where: { clientScanId: dto.clientScanId } });
+      if (existing) return existing;
+    }
+
+    let kind = 'UNKNOWN';
+    let productId = null;
+    let vehicleId = null;
+    let vehicleData: any = null;
+    let warrantyData: any = null;
+
+    // 1. Si tiene forma de VIN, buscar en vehículos primero
+    if (this.isVinFormat(normalized)) {
+      const vehicle = await this.prisma.vehicleUnit.findUnique({
+        where: { vin: normalized },
+        include: { location: true }
+      });
+
+      if (vehicle) {
+        kind = 'VEHICLE';
+        vehicleId = vehicle.id;
+        
+        // Obtener datos completos y garantía usando los servicios existentes
+        vehicleData = await this.vehiclesService.findOne(vehicle.id, actor);
+        warrantyData = await this.warrantyService.getWarrantyStatus(vehicle.id, actor);
+      } else {
+        // VIN con formato válido pero no registrado
+        kind = 'UNKNOWN';
+      }
+    }
+
+    // 2. Si no es VIN o no se encontró, buscar en productos (flujo normal API-13)
+    if (kind === 'UNKNOWN') {
+      const code = await this.prisma.productCode.findUnique({
+        where: { value: normalized },
+        include: { product: { include: { codes: true, category: true } } }
+      });
+      if (code) {
+        kind = 'PRODUCT';
+        productId = code.productId;
+      }
+    }
+
+    // 3. Guardar el escaneo
+    const scan = await this.prisma.scan.create({
+      data: {
+        rawValue,
+        normalizedValue: normalized, // <-- Corregido: usa 'normalized'
+        format: dto.format,
+        kind,
+        productId,
+        vehicleId,
+        actorType: actor.type,
+        actorId: actor.id,
+        clientScanId: dto.clientScanId,
+      }
+    });
+
+    // 4. Devolver respuesta unificada
+    return {
+      scanId: scan.id,
+      kind,
+      rawValue,
+      normalizedValue: normalized,
+      looksLikeVin: this.isVinFormat(normalized),
+      // Cambia esta línea para validar que productId exista antes de buscar:
+      product: kind === 'PRODUCT' && productId ? (await this.prisma.product.findUnique({ where: { id: productId } })) : null,
+      vehicle: vehicleData,
+      warranty: warrantyData,
+    };
+  }
+}

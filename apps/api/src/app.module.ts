@@ -21,6 +21,7 @@ import { DevicesModule } from './devices/devices.module';
 import { JwtModule } from '@nestjs/jwt';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { WarrantyModule } from './warranty/warranty.module';
+import { ScansModule } from './scans/scans.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { WarrantyModule } from './warranty/warranty.module';
     DevicesModule, 
     VehiclesModule,
     WarrantyModule,
+    ScansModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],

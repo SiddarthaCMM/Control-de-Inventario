@@ -260,3 +260,22 @@ model WarrantyClaim {
   @@index([unitId])
   @@map("warranty_claims")
 }
+
+// Agrega este modelo al final:
+model Scan {
+  id              String   @id @default(uuid())
+  rawValue        String
+  normalizedValue String
+  format          String?
+  kind            String   @default("UNKNOWN") // PRODUCT, VEHICLE, UNKNOWN
+  productId       String?
+  vehicleId       String?
+  actorType       String   @default("DEVICE")
+  actorId         String
+  scannedAt       DateTime @default(now())
+  createdAt       DateTime @default(now())
+  clientScanId    String?  @unique
+
+  @@index([actorId])
+  @@map("scans")
+}
