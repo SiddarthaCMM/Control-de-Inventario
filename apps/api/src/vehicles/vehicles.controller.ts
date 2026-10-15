@@ -1,0 +1,81 @@
+import { Controller, Get, Post, Body, Param, Query, Patch, Req, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { VehiclesService } from './vehicles.service';
+import { CreateVehicleDto } from './dto/create-vehicle.dto';
+import { SaleVehicleDto } from './dto/sale-vehicle.dto';
+import { ReturnVehicleDto } from './dto/return-vehicle.dto';
+import { Roles } from '../auth/roles.decorator';
+import { RequireScopes } from '../auth/scopes.decorator';
+import { RolesGuard } from '../auth/guards/roles.guard';
+
+@ApiTags('Vehicles')
+@ApiBearerAuth()
+@Controller('vehicles')
+export class VehiclesController {
+  constructor(private readonly service: VehiclesService) {}
+
+  @Post()
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Registrar motocicleta (Admin)' })
+  create(@Body() dto: CreateVehicleDto, @Req() req: any) {
+    return this.service.create(dto, { id: req.user.id, type: req.user.type });
+  }
+
+  @Get()
+  @RequireScopes('VEHICLE_READ')
+  @ApiOperation({ summary: 'Listar motocicletas' })
+  @ApiQuery({ name: 'q', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  findAll(
+    @Query('q') q?: string,
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.findAll({
+      q, status,
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 20
+    });
+  }
+
+  @Get('by-vin/:vin')
+  @RequireScopes('VEHICLE_READ')
+  @ApiOperation({ summary: 'Buscar motocicleta por VIN' })
+  findByVin(@Param('vin') vin: string, @Req() req: any) {
+    return this.service.findByVin(vin, req.user);
+  }
+
+  @Get(':id/events')
+  @RequireScopes('VEHICLE_READ')
+  @ApiOperation({ summary: 'Ver eventos de la motocicleta' })
+  findEvents(@Param('id') id: string) {
+    return this.service.findEvents(id);
+  }
+
+  @Get(':id')
+  @RequireScopes('VEHICLE_READ')
+  @ApiOperation({ summary: 'Obtener motocicleta por ID' })
+  findOne(@Param('id') id: string, @Req() req: any) {
+    return this.service.findOne(id, req.user);
+  }
+
+  @Post(':id/sale')
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Registrar venta de motocicleta (Admin)' })
+  sale(@Param('id') id: string, @Body() dto: SaleVehicleDto, @Req() req: any) {
+    return this.service.sale(id, dto, { id: req.user.id, type: req.user.type });
+  }
+
+  @Post(':id/return')
+  @Roles('ADMIN', 'SUPERADMIN')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Registrar devolución de motocicleta (Admin)' })
+  returnVehicle(@Param('id') id: string, @Body() dto: ReturnVehicleDto, @Req() req: any) {
+    return this.service.returnVehicle(id, dto, { id: req.user.id, type: req.user.type });
+  }
+}

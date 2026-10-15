@@ -16,6 +16,7 @@ model Location {
   parentId  String?
   stock      StockLevel[]
   movements  Movement[]
+  vehicles   VehicleUnit[]
   code      String   @unique
   status    String   @default("ACTIVE")
   parent    Location? @relation("LocationTree", fields: [parentId], references: [id])
@@ -188,4 +189,54 @@ model Device {
 
   @@index([status])
   @@map("devices")
+}
+
+// Agrega estos nuevos modelos al final:
+model VehicleUnit {
+  id                 String   @id @default(uuid())
+  vin                String   @unique
+  brand              String
+  model              String
+  year               Int
+  color              String?
+  locationId         String
+  status             String   @default("IN_STOCK") // IN_STOCK, RESERVED, SOLD, RETURNED
+  cost               Decimal? @db.Decimal(10, 2)
+  price              Decimal? @db.Decimal(10, 2)
+  receivedAt         DateTime @default(now())
+  
+  // Datos de venta y garantía
+  soldAt             DateTime?
+  warrantyStartDate  DateTime?
+  warrantyMonths     Int?
+  coverage           String?
+  customerName       String?
+  customerPhone      String?
+  warrantyVoidReason String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  location  Location       @relation(fields: [locationId], references: [id])
+  events    VehicleEvent[]
+
+  @@index([brand, model])
+  @@map("vehicle_units")
+}
+
+model VehicleEvent {
+  id              String   @id @default(uuid())
+  unitId          String
+  type            String   // ENTRY, SALE, RETURN, TRANSFER, WARRANTY_CLAIM
+  locationId      String?
+  actorType       String   @default("USER")
+  actorId         String
+  reason          String?
+  occurredAt      DateTime @default(now())
+  idempotencyKey  String?
+
+  unit VehicleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId, occurredAt])
+  @@map("vehicle_events")
 }

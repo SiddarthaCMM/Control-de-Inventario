@@ -19,6 +19,7 @@ import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor';
 import { MovementsModule } from './movements/movements.module';
 import { DevicesModule } from './devices/devices.module';
 import { JwtModule } from '@nestjs/jwt';
+import { VehiclesModule } from './vehicles/vehicles.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { JwtModule } from '@nestjs/jwt';
     IdempotencyModule,
     MovementsModule,
     DevicesModule, 
+    VehiclesModule,
     JwtModule.register({}), 
   ],
   controllers: [AppController],
