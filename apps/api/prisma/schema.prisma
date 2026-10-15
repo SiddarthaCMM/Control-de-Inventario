@@ -219,6 +219,7 @@ model VehicleUnit {
 
   location  Location       @relation(fields: [locationId], references: [id])
   events    VehicleEvent[]
+  claims WarrantyClaim[]
 
   @@index([brand, model])
   @@map("vehicle_units")
@@ -239,4 +240,23 @@ model VehicleEvent {
 
   @@index([unitId, occurredAt])
   @@map("vehicle_events")
+}
+
+// Agrega este nuevo modelo al final:
+model WarrantyClaim {
+  id          String   @id @default(uuid())
+  unitId      String
+  description String
+  status      String   @default("OPEN") // OPEN, APPROVED, REJECTED, RESOLVED
+  resolution  String?
+  openedById  String
+  openedAt    DateTime @default(now())
+  resolvedById String?
+  resolvedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  unit VehicleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+  @@map("warranty_claims")
 }
