@@ -31,7 +31,19 @@ export class ScansService {
     // Si se reenvía el mismo clientScanId, devolver el escaneo original
     if (dto.clientScanId) {
       const existing = await this.prisma.scan.findUnique({ where: { clientScanId: dto.clientScanId } });
-      if (existing) return existing;
+      if (existing) {
+        // Devolvemos el mismo formato de respuesta para no confundir a TypeScript
+        return {
+          scanId: existing.id,
+          kind: existing.kind,
+          rawValue: existing.rawValue,
+          normalizedValue: existing.normalizedValue,
+          looksLikeVin: this.isVinFormat(existing.normalizedValue),
+          product: existing.productId ? await this.prisma.product.findUnique({ where: { id: existing.productId } }) : null,
+          vehicle: null,
+          warranty: null,
+        };
+      }
     }
 
     let kind = 'UNKNOWN';
@@ -65,20 +77,23 @@ export class ScansService {
       const location = await this.prisma.location.findUnique({
         where: { code: normalized }
       });
+      
       if (location && location.status === 'ACTIVE') {
         kind = 'LOCATION';
+        const locScan = await this.prisma.scan.create({
+          data: {
+            rawValue,
+            normalizedValue: normalized,
+            format: dto.format,
+            kind,
+            actorType: actor.type,
+            actorId: actor.id,
+            clientScanId: dto.clientScanId,
+          }
+        });
+        
         return {
-          scanId: (await this.prisma.scan.create({
-            data: {
-              rawValue,
-              normalizedValue: normalized,
-              format: dto.format,
-              kind,
-              actorType: actor.type,
-              actorId: actor.id,
-              clientScanId: dto.clientScanId,
-            }
-          })).id,
+          scanId: locScan.id,
           kind,
           rawValue,
           normalizedValue: normalized,
@@ -103,12 +118,11 @@ export class ScansService {
       }
     }
 
-
     // 4. Guardar el escaneo
     const scan = await this.prisma.scan.create({
       data: {
         rawValue,
-        normalizedValue: normalized, // <-- Corregido: usa 'normalized'
+        normalizedValue: normalized,
         format: dto.format,
         kind,
         productId,
@@ -135,7 +149,6 @@ export class ScansService {
       rawValue,
       normalizedValue: normalized,
       looksLikeVin: this.isVinFormat(normalized),
-      // Cambia esta línea para validar que productId exista antes de buscar:
       product: kind === 'PRODUCT' && productId ? (await this.prisma.product.findUnique({ where: { id: productId } })) : null,
       vehicle: vehicleData,
       warranty: warrantyData,
