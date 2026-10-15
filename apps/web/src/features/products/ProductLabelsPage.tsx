@@ -47,7 +47,6 @@ export default function ProductLabelsPage() {
     const printWindow = window.open('', '_blank', 'width=600,height=600');
     if (!printWindow || !product) return;
 
-    const codeValue = selectedCode || product.codes[0]?.value;
     const barcodeImg = barcodeRef.current?.toDataURL();
 
     printWindow.document.write(`

@@ -1,4 +1,4 @@
-import { AppShell, Burger, Group, NavLink, Text, Button, Box, ScrollArea } from '@mantine/core';
+import { AppShell, Burger, Group, NavLink, Text, Button, ScrollArea } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconLayoutDashboard, IconChartBar, IconPackage, IconLogout, IconUsers, IconArrowsExchange, IconMotorbike, IconHistory, IconDeviceMobile, IconShieldCheck, IconCategory, IconDatabaseExport, IconClipboardList, IconClipboardData, IconFilter, IconMapPin } from '@tabler/icons-react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';

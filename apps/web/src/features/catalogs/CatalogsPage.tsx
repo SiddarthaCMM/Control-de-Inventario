@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, Tabs, Table, Group, Title, Button, Modal, TextInput, NumberInput, Badge, Text } from '@mantine/core';
+import { Card, Tabs, Table, Group, Title, Button, Modal, TextInput, NumberInput, Badge } from '@mantine/core';
 import { IconPlus, IconEdit } from '@tabler/icons-react';
 import { useCategoriesAdmin, useCreateCategory, useUpdateCategory, useVehicleModels, useCreateVehicleModel, useUpdateVehicleModel } from './useCatalogs';
 

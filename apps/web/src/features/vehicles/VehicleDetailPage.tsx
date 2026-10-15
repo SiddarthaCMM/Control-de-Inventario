@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Title, Stack, Group, Text, Badge, Button, Divider, Timeline, Modal, TextInput, NumberInput, Textarea, Loader, Center } from '@mantine/core';
-import { IconArrowLeft, IconCircleCheck, IconPoint } from '@tabler/icons-react';
+import { IconArrowLeft, IconPoint } from '@tabler/icons-react';
 import { useVehicle, useSaleVehicle, useReturnVehicle } from './useVehicles';
 import { useAuthStore } from '@/features/auth/authStore';
 import { apiClient } from '@/shared/api/api-client';
