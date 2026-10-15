@@ -30,3 +30,28 @@ export const fetchMovements = async (params: { type?: string; page?: number; lim
   const { data } = await apiClient.get<{ data: Movement[]; meta: any }>('/movements', { params });
   return data;
 };
+
+export interface Location {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export const fetchLocations = async () => {
+  const { data } = await apiClient.get<Location[]>('/locations');
+  return data;
+};
+
+export const adjustStock = async (payload: any, idempotencyKey: string) => {
+  const { data } = await apiClient.post('/movements/adjust', payload, {
+    headers: { 'Idempotency-Key': idempotencyKey }
+  });
+  return data;
+};
+
+export const transferStock = async (payload: any, idempotencyKey: string) => {
+  const { data } = await apiClient.post('/movements/transfer', payload, {
+    headers: { 'Idempotency-Key': idempotencyKey }
+  });
+  return data;
+};

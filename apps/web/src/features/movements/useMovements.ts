@@ -3,6 +3,7 @@ import { createMovement } from './movements.service';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@tanstack/react-query';
 import { fetchMovements } from './movements.service';
+import { fetchLocations, adjustStock, transferStock } from './movements.service';
 
 export const useCreateMovement = () => {
   const queryClient = useQueryClient();
@@ -41,5 +42,41 @@ export const useMovements = (params: { type?: string; page?: number }) => {
   return useQuery({
     queryKey: ['movements', params],
     queryFn: () => fetchMovements({ ...params, limit: 15 }),
+  });
+};
+
+export const useLocations = () => {
+  return useQuery({ queryKey: ['locations'], queryFn: fetchLocations });
+};
+
+export const useAdjustStock = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ payload, idempotencyKey }: { payload: any; idempotencyKey: string }) => adjustStock(payload, idempotencyKey),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['movements'] });
+      notifications.show({ title: 'Ajuste registrado', message: 'Stock ajustado correctamente.', color: 'orange' });
+    },
+    onError: (error: any) => {
+      const apiError = error.response?.data;
+      notifications.show({ title: 'Error', message: apiError?.message || 'No se pudo ajustar el stock.', color: 'red' });
+    }
+  });
+};
+
+export const useTransferStock = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ payload, idempotencyKey }: { payload: any; idempotencyKey: string }) => transferStock(payload, idempotencyKey),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['movements'] });
+      notifications.show({ title: 'Transferencia exitosa', message: 'Stock movido de ubicación.', color: 'blue' });
+    },
+    onError: (error: any) => {
+      const apiError = error.response?.data;
+      notifications.show({ title: 'Error', message: apiError?.message || 'No se pudo transferir.', color: 'red' });
+    }
   });
 };
