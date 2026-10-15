@@ -7,6 +7,11 @@ export interface ProductCode {
   kind?: string | null;
 }
 
+export interface ProductStockLocation {
+  quantity: number;
+  location: { name: string; code: string };
+}
+
 export interface Product {
   id: string;
   sku: string;
@@ -22,7 +27,7 @@ export interface Product {
   warrantyMonths?: number | null;
   category: { id: string; name: string };
   codes: ProductCode[];
-  stock: { quantity: number }[];
+  stock: ProductStockLocation[]; // <--- Actualizado
 }
 
 export interface PaginatedProducts {

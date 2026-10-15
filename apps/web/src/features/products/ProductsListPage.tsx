@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Table, TextInput, Select, Group, Pagination, Title, Loader, Center, Badge, Text, Button, ActionIcon } from '@mantine/core';
-import { IconPlus, IconEdit } from '@tabler/icons-react';
+import { IconPlus, IconEdit, IconEye } from '@tabler/icons-react';
 import { useProducts } from './useProducts';
 import { Product } from './products.service';
 import { debounce } from 'lodash';
@@ -101,9 +101,14 @@ export default function ProductsListPage() {
                         </Badge>
                       </Table.Td>
                       <Table.Td>
-                        <ActionIcon variant="light" color="blue" onClick={() => navigate(`/products/${product.id}/edit`)}>
-                          <IconEdit size={16} />
-                        </ActionIcon>
+                        <Group gap="xs">
+                          <ActionIcon variant="light" color="gray" onClick={() => navigate(`/products/${product.id}`)}>
+                            <IconEye size={16} />
+                          </ActionIcon>
+                          <ActionIcon variant="light" color="blue" onClick={() => navigate(`/products/${product.id}/edit`)}>
+                            <IconEdit size={16} />
+                          </ActionIcon>
+                        </Group>
                       </Table.Td>
                     </Table.Tr>
                   );

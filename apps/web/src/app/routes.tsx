@@ -13,6 +13,7 @@ import ProductFormPage from '@/features/products/ProductFormPage';
 import MovementsHistoryPage from '@/features/movements/MovementsHistoryPage';
 import DevicesPage from '@/features/devices/DevicesPage';
 import WarrantyPage from '@/features/warranty/WarrantyPage';
+import ProductDetailPage from '@/features/products/ProductDetailPage';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -34,6 +35,7 @@ export const routes: RouteObject[] = [
       { path: 'products', element: <ProductsListPage /> },
       { path: 'users', element: <UsersListPage /> },
       { path: 'movements/new', element: <MovementFormPage /> },
+      { path: 'products/:id', element: <ProductDetailPage /> },
       { path: 'vehicles', element: <VehiclesListPage /> },
       { path: 'vehicles/new', element: <VehicleFormPage /> },
       { path: 'vehicles/:id', element: <VehicleDetailPage /> },
