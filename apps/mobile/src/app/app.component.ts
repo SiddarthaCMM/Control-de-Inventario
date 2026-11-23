@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { DeviceSessionService } from './core/services/device-session.service';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +8,7 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  // Inyectar el servicio fuerza su inicialización al arrancar
+  // (identidad de instalación, credencial y estado de sesión).
+  constructor(private session: DeviceSessionService) {}
 }

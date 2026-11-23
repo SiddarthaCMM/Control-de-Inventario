@@ -35,3 +35,9 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+/* Utilidades para las páginas */
+.hint { font-size: 12px; color: var(--ion-color-medium); }
+.photo-preview {
+  width: 96px; height: 96px; object-fit: cover;
+  border-radius: 12px; display: block; margin-top: 8px;
+}

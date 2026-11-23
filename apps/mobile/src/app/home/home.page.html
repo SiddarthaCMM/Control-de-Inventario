@@ -1,20 +1,42 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+    <ion-title>Inventario · Refaccionaria</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
+    <ion-toolbar><ion-title size="large">Inventario</ion-title></ion-toolbar>
   </ion-header>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div class="ion-padding">
+    <ion-chip color="success" *ngIf="session.state === 'active'">
+      <ion-icon name="hardware-chip-outline"></ion-icon>
+      <ion-label>{{ session.deviceInfo?.deviceName || 'Dispositivo' }} · sesión activa</ion-label>
+    </ion-chip>
+    <ion-chip color="warning" *ngIf="session.expiresSoon()">
+      <ion-icon name="time-outline"></ion-icon>
+      <ion-label>La credencial vence pronto: renuévala en Ajustes</ion-label>
+    </ion-chip>
   </div>
+
+  <ion-list [inset]="true">
+    <ion-item button [detail]="true" (click)="go('/scan')">
+      <ion-icon slot="start" name="scan-outline" color="primary"></ion-icon>
+      <ion-label>
+        <h2>Escanear código</h2>
+        <p>QR, código de barras o VIN de motocicleta</p>
+      </ion-label>
+    </ion-item>
+
+    <!-- Fase 2: historial de movimientos y ficha de vehículo -->
+
+    <ion-item button [detail]="true" (click)="go('/settings')">
+      <ion-icon slot="start" name="settings-outline" color="medium"></ion-icon>
+      <ion-label>
+        <h2>Ajustes del dispositivo</h2>
+        <p>Estado, renovación de credencial y servidor</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
 </ion-content>

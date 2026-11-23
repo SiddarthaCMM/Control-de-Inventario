@@ -1,9 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'apps/mobile',
-  webDir: 'www'
+  appId: 'io.ionic.starter',   
+  appName: 'app',
+  webDir: 'www',
+  server: {
+    androidScheme: 'http',   
+  },
 };
 
 export default config;
