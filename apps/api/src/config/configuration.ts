@@ -7,7 +7,7 @@ export default () => ({
     secret: process.env.JWT_SECRET,
   },
   cors: {
-    origins: process.env.CORS_ORIGINS?.split(',') || ['*'],
+    origins: process.env.CORS_ORIGINS!.split(',').map((o) => o.trim()).filter(Boolean),
   },
   superadmin: {
     email: process.env.SUPERADMIN_EMAIL,

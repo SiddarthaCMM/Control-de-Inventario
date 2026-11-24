@@ -4,6 +4,7 @@ import { VehicleModelsService } from './vehicle-models.service';
 import { CreateVehicleModelDto } from './dto/create-vehicle-model.dto';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { RequireScopes } from '../auth/scopes.decorator';
 
 @ApiTags('Vehicle Models')
 @ApiBearerAuth()
@@ -12,12 +13,14 @@ export class VehicleModelsController {
   constructor(private readonly service: VehicleModelsService) {}
 
   @Get()
+  @RequireScopes('VEHICLE_MODEL_READ')
   @ApiOperation({ summary: 'Listar modelos de moto' })
   findAll() {
     return this.service.findAll();
   }
 
   @Get(':id')
+  @RequireScopes('VEHICLE_MODEL_READ')
   @ApiOperation({ summary: 'Obtener modelo por ID' })
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);

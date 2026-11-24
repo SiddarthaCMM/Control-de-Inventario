@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } fro
 import { useSummary } from './useDashboard';
 import PageHeader from '@/shared/ui/PageHeader';
 import StatCard from '@/shared/ui/StatCard';
-import { chartTickStyle, chartAxisLineStyle, chartTooltipProps, ChartLegendText } from '@/shared/ui/chart-theme';
+import { chartTickStyle, chartAxisLineStyle, chartTooltipProps, chartColors, ChartLegendText } from '@/shared/ui/chart-theme';
 
 export default function DashboardPage() {
   const { data, isLoading } = useSummary();
@@ -48,7 +48,7 @@ export default function DashboardPage() {
       </SimpleGrid>
 
       <SimpleGrid cols={{ base: 1, xs: 2 }} mb="xl">
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
+        <Card shadow="sm" padding="lg" withBorder>
           <Title order={4} mb="md">Movimientos Recientes</Title>
           {data.recentMovements.length === 0 ? (
             <Text c="dimmed" size="sm">No hay movimientos registrados.</Text>
@@ -80,7 +80,7 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
+        <Card shadow="sm" padding="lg" withBorder>
           <Title order={4} mb="md">Resumen de Movimientos</Title>
           {chartData.length === 0 ? (
             <Text c="dimmed" size="sm">Sin datos suficientes para graficar.</Text>
@@ -92,7 +92,7 @@ export default function DashboardPage() {
                   <YAxis tick={chartTickStyle} axisLine={chartAxisLineStyle} tickLine={false} />
                   <Tooltip {...chartTooltipProps} />
                   <Legend formatter={(value) => <ChartLegendText value={value} />} />
-                  <Bar dataKey="Cantidad" fill="#8884d8" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Cantidad" fill={chartColors.primary} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </Box>

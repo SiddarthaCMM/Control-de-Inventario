@@ -4,9 +4,9 @@ import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveCo
 import { useAdvancedSummary } from './useDashboard';
 import { useCategories } from '@/features/products/useProducts';
 import PageHeader from '@/shared/ui/PageHeader';
-import { chartTickStyle, chartAxisLineStyle, chartTooltipProps, ChartLegendText } from '@/shared/ui/chart-theme';
+import { chartTickStyle, chartAxisLineStyle, chartTooltipProps, chartColors, chartPalette, ChartLegendText } from '@/shared/ui/chart-theme';
 
-const PIE_COLORS = ['#8884d8', '#83a6ed', '#8dd1e1', '#82ca9d', '#a2d47c', '#ffc658', '#ff8042', '#ff6363', '#bc5090'];
+const PIE_COLORS = chartPalette;
 
 export default function AdvancedDashboardPage() {
   const [from, setFrom] = useState('');
@@ -43,15 +43,15 @@ export default function AdvancedDashboardPage() {
       </Card>
 
       <SimpleGrid cols={{ base: 1, xs: 3 }} mb="xl">
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
+        <Card shadow="sm" padding="lg" withBorder>
           <Text fw={500} size="sm" c="dimmed">Valor Estimado Inventario</Text>
           <Text fw={700} size="xl" mt="xs">${data.inventory.estimatedValue.toFixed(2)}</Text>
         </Card>
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
+        <Card shadow="sm" padding="lg" withBorder>
           <Text fw={500} size="sm" c="dimmed">Stock Muerto (Sin movimientos)</Text>
           <Text fw={700} size="xl" mt="xs">{data.inventory.deadStockCount} productos</Text>
         </Card>
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
+        <Card shadow="sm" padding="lg" withBorder>
           <Text fw={500} size="sm" c="dimmed">Variación de Movimientos</Text>
           <Group mt="xs">
             <Text fw={700} size="xl">{data.trends.current}</Text>
@@ -63,12 +63,12 @@ export default function AdvancedDashboardPage() {
       </SimpleGrid>
 
       <SimpleGrid cols={{ base: 1, xs: 2 }} mb="xl">
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
+        <Card shadow="sm" padding="lg" withBorder>
           <Title order={4} mb="md">Distribución por Categoría</Title>
           {categoryData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
-                <Pie data={categoryData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill="#8884d8">
+                <Pie data={categoryData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill={chartColors.primary}>
                   {categoryData.map((_entry, index) => (
                     <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                   ))}
@@ -80,7 +80,7 @@ export default function AdvancedDashboardPage() {
           ) : <Text c="dimmed">Sin datos</Text>}
         </Card>
 
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
+        <Card shadow="sm" padding="lg" withBorder>
           <Title order={4} mb="md">Productos Más Movidos</Title>
           {topProductsData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
@@ -88,14 +88,14 @@ export default function AdvancedDashboardPage() {
                 <XAxis dataKey="name" tick={chartTickStyle} axisLine={chartAxisLineStyle} tickLine={false} />
                 <YAxis tick={chartTickStyle} axisLine={chartAxisLineStyle} tickLine={false} />
                 <Tooltip {...chartTooltipProps} />
-                <Bar dataKey="Movimientos" fill="#82ca9d" />
+                <Bar dataKey="Movimientos" fill={chartColors.secondary} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : <Text c="dimmed">Sin datos</Text>}
         </Card>
       </SimpleGrid>
 
-      <Card shadow="sm" padding="lg" radius="md" withBorder>
+      <Card shadow="sm" padding="lg" withBorder>
         <Title order={4} mb="md">Resumen de Motocicletas</Title>
         <SimpleGrid cols={{ base: 1, xs: 4 }}>
           <Stack gap="xs">

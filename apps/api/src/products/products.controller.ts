@@ -27,6 +27,7 @@ export class ProductsController {
   }
 
   @Get()
+  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Listar productos' })
   @ApiQuery({ name: 'q', required: false, type: String })
   @ApiQuery({ name: 'categoryId', required: false, type: String })
@@ -40,7 +41,7 @@ export class ProductsController {
     @Query('compatibleWith') compatibleWith?: string,
     @Query('year') year?: string,
   ) {
-    // Si se filtra por compatibilidad, usamos la lógica especial
+    // Si se filtra por compatibilidad, usamos la lÃ³gica especial
     if (compatibleWith) {
       return this.service.findCompatibleProducts(compatibleWith, year ? Number(year) : undefined);
     }
@@ -53,7 +54,7 @@ export class ProductsController {
 
   @Get('by-code/:value')
   @RequireScopes('PRODUCT_READ')
-  @ApiOperation({ summary: 'Buscar producto por código' })
+  @ApiOperation({ summary: 'Buscar producto por cÃ³digo' })
   findByCode(@Param('value') value: string) {
     return this.service.findByCode(value);
   }
@@ -82,6 +83,7 @@ export class ProductsController {
   }
 
   @Get(':id/stock')
+  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Obtener existencias de un producto' })
   getStock(@Param('id') id: string) {
     return this.movementsService.getProductStock(id);

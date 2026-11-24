@@ -140,7 +140,9 @@ export default function DevicesPage() {
               <Checkbox value="PRODUCT_READ" label="Ver productos" />
               <Checkbox value="HISTORY_READ" label="Ver historial" />
               <Checkbox value="VEHICLE_READ" label="Ver vehículos" />
-              <Checkbox value="WARRANTY_READ" label="Ver datos de cliente" />
+              <Checkbox value="WARRANTY_READ" label="Ver garantías" />
+              <Checkbox value="CUSTOMER_DATA_READ" label="Ver datos de cliente (nombre y teléfono)" />
+              <Checkbox value="VEHICLE_MODEL_READ" label="Ver modelos de motocicleta" />
               <Checkbox value="WARRANTY_CLAIM" label="Abrir reclamos" />
               <Checkbox value="MOVEMENT_ENTRY" label="Registrar entradas" />
               <Checkbox value="MOVEMENT_EXIT" label="Registrar salidas" />

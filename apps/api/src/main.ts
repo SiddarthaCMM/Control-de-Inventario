@@ -25,10 +25,14 @@ async function bootstrap() {
   );
 
   // Configuración de CORS usando la variable de entorno
+  const corsOrigins = process.env.CORS_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean);
+  if (!corsOrigins || corsOrigins.length === 0) {
+    throw new Error('CORS_ORIGINS es requerido: define la lista de orígenes separados por coma');
+  }
   app.enableCors({
-    origin: process.env.CORS_ORIGINS?.split(',') || ['*'],
+    origin: corsOrigins,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    allowedHeaders: 'Content-Type, Accept, Authorization, Idempotency-Key, X-Request-Secret',
+    allowedHeaders: 'Content-Type, Accept, Authorization, Idempotency-Key, X-Request-Secret, X-Request-Id, X-Caller',
     credentials: true,
   });
 

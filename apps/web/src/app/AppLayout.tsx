@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppShell, Burger, Group, NavLink, Text, Button, ScrollArea } from '@mantine/core';
+import { AppShell, Burger, Group, NavLink, Text, Button, ScrollArea, ThemeIcon, Container } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconLayoutDashboard,
@@ -156,24 +156,29 @@ export default function AppLayout() {
 
   return (
     <AppShell
-      header={{ height: 60 }}
+      header={{ height: 56 }}
       navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: !opened } }}
-      padding="md"
+      padding={{ base: 'md', md: 'xl' }}
     >
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Group>
+        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-            <Text fw={700}>Refaccionaria Inventario</Text>
+            <ThemeIcon size={30} radius="md" variant="filled">
+              <IconPackage size={18} stroke={1.8} />
+            </ThemeIcon>
+            <Text fw={600} lh={1.1}>
+              Refaccionaria Inventario
+            </Text>
           </Group>
-          <Group>
+          <Group gap="xs" wrap="nowrap">
             <AlertsBell />
-            <Text size="sm" c="dimmed" visibleFrom="sm">
+            <Text size="sm" c="dimmed" visibleFrom="sm" mx="xs">
               {user?.email}
             </Text>
             <Button
               variant="subtle"
-              color="red"
+              color="gray"
               size="xs"
               leftSection={<IconLogout size={14} />}
               onClick={handleLogout}
@@ -184,7 +189,7 @@ export default function AppLayout() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="xs">
+      <AppShell.Navbar p="sm">
         <AppShell.Section grow component={ScrollArea}>
           {visibleGroups.map((group) => {
             const GroupIcon = group.icon;
@@ -193,9 +198,8 @@ export default function AppLayout() {
               <NavLink
                 key={group.id}
                 label={group.label}
-                leftSection={<GroupIcon size={17} stroke={1.6} />}
-                active={isActiveGroup}
-                variant={isActiveGroup ? 'filled' : 'subtle'}
+                leftSection={<GroupIcon size={18} stroke={1.6} />}
+                data-group-active={isActiveGroup || undefined}
                 opened={openGroups[group.id] ?? isActiveGroup}
                 onChange={() => toggleGroup(group.id)}
               >
@@ -207,7 +211,7 @@ export default function AppLayout() {
                       label={link.label}
                       leftSection={<LinkIcon size={16} stroke={1.5} />}
                       active={link.match(location.pathname)}
-                      variant="filled"
+                      variant="light"
                       onClick={() => go(link.to)}
                     />
                   );
@@ -219,7 +223,9 @@ export default function AppLayout() {
       </AppShell.Navbar>
 
       <AppShell.Main>
-        <Outlet />
+        <Container size={1400} p={0}>
+          <Outlet />
+        </Container>
       </AppShell.Main>
     </AppShell>
   );

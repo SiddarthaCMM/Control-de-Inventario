@@ -39,7 +39,7 @@ export class WarrantyService {
 
     // Ocultar datos del cliente si no tiene permiso
     const canSeeCustomerData = 
-      (actor.type === 'DEVICE' && actor.scopes.includes('WARRANTY_READ')) ||
+      (actor.type === 'DEVICE' && actor.scopes.includes('CUSTOMER_DATA_READ')) ||
       (actor.type === 'USER' && ['SUPERADMIN', 'ADMIN'].includes(actor.role));
 
     const customer = canSeeCustomerData ? {

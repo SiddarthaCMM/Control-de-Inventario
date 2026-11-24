@@ -123,6 +123,34 @@ export class DevicesService {
     if (!request) throw new NotFoundException('Solicitud no encontrada');
     if (request.status !== 'PENDING') throw new ConflictException('La solicitud ya fue procesada');
 
+    const allowedScopes = [
+      'SCAN',
+      'PRODUCT_READ',
+      'HISTORY_READ',
+      'VEHICLE_READ',
+      'WARRANTY_READ',
+      'CUSTOMER_DATA_READ',
+      'VEHICLE_MODEL_READ',
+      'WARRANTY_CLAIM',
+      'MOVEMENT_ENTRY',
+      'MOVEMENT_EXIT',
+      'MOVEMENT_TRANSFER',
+    ];
+
+    if (dto.decision === 'APPROVE') {
+      const requestedScopes = dto.scopes ?? [];
+
+      const invalidScopes = requestedScopes.filter(
+        (scope) => !allowedScopes.includes(scope),
+      );
+
+      if (invalidScopes.length > 0) {
+        throw new BadRequestException(
+          `Scopes no permitidos: ${invalidScopes.join(', ')}`,
+        );
+      }
+    }
+
     if (dto.decision === 'REJECT') {
       return this.prisma.deviceRequest.update({
         where: { id: requestId },
@@ -238,8 +266,9 @@ export class DevicesService {
     const newCredential = crypto.randomBytes(32).toString('base64url');
     const newHash = await argon2.hash(newCredential);
     
+    const days = parseInt(process.env.DEVICE_CREDENTIAL_DAYS || '90', 10);   // ← DESPUÉS
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 30);
+    expiresAt.setDate(expiresAt.getDate() + days);
 
     await this.prisma.device.update({
       where: { id: deviceId },

@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Body, Param, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery, ApiHeader } from '@nestjs/swagger';
 import { MovementsService } from './movements.service';
 import { CreateMovementDto } from './dto/create-movement.dto';
 import { Roles } from '../auth/roles.decorator';
@@ -19,6 +19,7 @@ export class MovementsController {
   @RequireScopes('MOVEMENT_ENTRY', 'MOVEMENT_EXIT')
   @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'Registrar entrada o salida' })
+  @ApiHeader({ name: 'Idempotency-Key', description: 'UUID v4 para prevenir duplicados', required: false }) // <--- AGREGA ESTA LÍNEA
   create(@Body() dto: CreateMovementDto, @Req() req: any) {
     // El actor se obtiene del JWT
     return this.service.create(dto, { id: req.user.id, type: 'USER' });

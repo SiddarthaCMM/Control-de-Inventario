@@ -1,8 +1,9 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ExecutionContext, Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE, APP_GUARD } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { DeviceThrottlerGuard } from './common/guards/device-throttler.guard';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import configuration from './config/configuration';
@@ -45,12 +46,21 @@ import { ScanRulesModule } from './scan-rules/scan-rules.module';
         abortEarly: false,
       },
     }),
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60000,
-        limit: 100,
-      },
-    ]),
+    // Paso 13: límite distinto para dispositivos de servicio y para el resto.
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        {
+          ttl: Number(config.get('THROTTLE_TTL_MS') ?? 60000),
+          limit: (context: ExecutionContext) => {
+            const req = context.switchToHttp().getRequest();
+            return req.user?.type === 'DEVICE'
+              ? Number(config.get('THROTTLE_DEVICE_LIMIT') ?? 600)
+              : Number(config.get('THROTTLE_LIMIT') ?? 100);
+          },
+        },
+      ],
+    }),
     PrismaModule,
     AuthModule,
     SeedModule,
@@ -102,7 +112,7 @@ import { ScanRulesModule } from './scan-rules/scan-rules.module';
     },
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: DeviceThrottlerGuard,
     },
     {
       provide: APP_INTERCEPTOR,

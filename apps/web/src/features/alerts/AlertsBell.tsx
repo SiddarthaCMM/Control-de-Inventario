@@ -1,4 +1,4 @@
-import { Indicator, Popover, Stack, Text, Button, Loader, Center, Group, ScrollArea, Badge } from '@mantine/core';
+import { ActionIcon, Indicator, Popover, Stack, Text, Button, Loader, Center, Group, ScrollArea, Badge } from '@mantine/core';
 import { IconBell } from '@tabler/icons-react'; // <-- Importado desde tabler
 import { useUnreadAlertsCount, useAlerts, useMarkAsRead } from './useAlerts';
 
@@ -20,11 +20,11 @@ export default function AlertsBell() {
   return (
     <Popover width={350} position="bottom-end" shadow="md" withArrow>
       <Popover.Target>
-        <button style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center' }}>
+        <ActionIcon variant="subtle" color="gray" size="lg" aria-label="Notificaciones">
           <Indicator color="red" size={16} label={count || 0} processing={hasUnread} disabled={!hasUnread}>
-            <IconBell size={20} />
+            <IconBell size={20} stroke={1.6} />
           </Indicator>
-        </button>
+        </ActionIcon>
       </Popover.Target>
       <Popover.Dropdown>
         <Text fw={700} mb="sm">Notificaciones</Text>

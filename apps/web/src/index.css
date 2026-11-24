@@ -1,6 +1,18 @@
-/* Estilos globales mínimos. El diseño de componentes lo controla
-   el tema Mantine (src/app/theme.ts). No fijar anchos ni centrar #root:
-   AppShell necesita todo el viewport. */
+/* Estilos globales. El diseño de componentes lo controla el tema Mantine
+   (src/app/theme.ts); aquí solo van variables de capa, detalles que el tema
+   no cubre y la transición claro <-> oscuro.
+   No fijar anchos ni centrar #root: AppShell necesita todo el viewport. */
+
+:root {
+  /* Fondo de la página (las tarjetas, header y sidebar van encima) */
+  --app-bg: #f4f5f7;
+  --app-hover: rgba(16, 24, 40, 0.035);
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --app-bg: #0f1115;
+  --app-hover: rgba(255, 255, 255, 0.04);
+}
 
 html,
 body,
@@ -10,14 +22,65 @@ body,
 
 body {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--mantine-color-body);
+  font-family: 'IBM Plex Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--app-bg);
   color: var(--mantine-color-text);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Transición claro <-> oscuro con revelado circular desde el switch
-   (View Transitions API). Sin soporte, el cambio es instantáneo. */
+/* ---------- Tablas ---------- */
+
+.mantine-Table-th {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+}
+
+.mantine-Table-th,
+.mantine-Table-td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Pestañas (Tabs dentro de las páginas) ---------- */
+
+.mantine-Tabs-tab {
+  font-weight: 500;
+}
+
+/* ---------- Sidebar ---------- */
+
+.mantine-NavLink-root {
+  margin-block: 1px;
+  font-weight: 500;
+}
+
+/* Grupo que contiene la ruta activa: icono en color de marca y texto más firme */
+.mantine-NavLink-root[data-group-active] .mantine-NavLink-label {
+  font-weight: 600;
+}
+
+.mantine-NavLink-root[data-group-active] .mantine-NavLink-section[data-position='left'] {
+  color: var(--mantine-primary-color-filled);
+}
+
+/* Los enlaces de cada grupo cuelgan de una guía vertical sutil */
+.mantine-NavLink-children {
+  margin-inline-start: 18px;
+  border-inline-start: 1px solid var(--mantine-color-default-border);
+}
+
+.mantine-NavLink-children .mantine-NavLink-root {
+  font-weight: 400;
+}
+
+.mantine-NavLink-children .mantine-NavLink-root[data-active] {
+  font-weight: 500;
+}
+
+/* ---------- Transición claro <-> oscuro ----------
+   Revelado circular desde el switch (View Transitions API).
+   Sin soporte, el cambio es instantáneo. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.55s;

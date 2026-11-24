@@ -32,13 +32,28 @@ export default function VehicleDetailPage() {
 
   // WEB-11: Cargar refacciones compatibles cuando la moto se cargue
   useEffect(() => {
-    if (vehicle) {
-      apiClient.get(`/vehicles/${vehicle.id}/compatible-products`).then(res => setCompatibleProducts(res.data));
-    }
-  }, [vehicle]);
+    if (!vehicle?.id) return;
+    let cancelled = false;
+    apiClient
+      .get(`/vehicles/${vehicle.id}/compatible-products`)
+      .then((res) => {
+        if (cancelled) return;
+        // Acepta tanto un arreglo directo como una respuesta paginada { data: [...] }.
+        const list = Array.isArray(res.data) ? res.data : res.data?.data;
+        setCompatibleProducts(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (!cancelled) setCompatibleProducts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [vehicle?.id]);
 
   if (isLoading) return <Center h={300}><Loader /></Center>;
   if (!vehicle) return <div>No se encontró la motocicleta</div>;
+
+  const events = vehicle.events ?? [];
 
   const handleSale = () => {
     saleMut.mutate({ id: vehicle.id, payload: { warrantyMonths, customerName, customerPhone } }, {
@@ -97,9 +112,9 @@ export default function VehicleDetailPage() {
         <Stack gap="md">
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Title order={4} mb="md">Línea de Tiempo (Eventos)</Title>
-            <Timeline active={vehicle.events.length - 1} bulletSize={16} lineWidth={2}>
-              {vehicle.events.map((event) => (
-                <Timeline.Item key={event.id} bullet={<IconPoint size={8} />} title={event.type.replace('_', ' ')}>
+            <Timeline active={events.length - 1} bulletSize={16} lineWidth={2}>
+              {events.map((event) => (
+                <Timeline.Item key={event.id} bullet={<IconPoint size={8} />} title={String(event.type ?? '').replace(/_/g, ' ')}>
                   <Text size="xs" c="dimmed">{new Date(event.occurredAt).toLocaleString()}</Text>
                   {event.reason && <Text size="sm">{event.reason}</Text>}
                 </Timeline.Item>
