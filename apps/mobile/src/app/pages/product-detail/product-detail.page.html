@@ -1,0 +1,52 @@
+<ion-header><ion-toolbar><ion-title>Detalle de refacción</ion-title></ion-toolbar></ion-header>
+<ion-content>
+
+  <div *ngIf="loading" class="ion-padding" style="text-align: center;">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <ion-card *ngIf="errorMessage" color="danger"><ion-card-content>{{ errorMessage }}</ion-card-content></ion-card>
+
+  <ng-container *ngIf="product">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>{{ product.sku }}</ion-card-subtitle>
+        <ion-card-title>{{ product.name }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Marca: {{ product.brand || '—' }}</p>
+        <p>Número de parte: {{ product.partNumber || '—' }}</p>
+        <p>Categoría: {{ product.category?.name || '—' }}</p>
+        <p *ngIf="product.description">{{ product.description }}</p>
+        <p style="font-size: 1.4em;"><strong>Existencias: {{ stockTotal(product) }}</strong></p>
+        <p *ngIf="product.minStock != null">Stock mínimo: {{ product.minStock }}</p>
+        <p *ngIf="product.price != null">Precio: ${{ product.price }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-list [inset]="true" *ngIf="product.stock?.length">
+      <ion-list-header>Existencias por ubicación</ion-list-header>
+      <ion-item *ngFor="let s of product.stock">
+        <ion-label>Ubicación</ion-label>
+        <ion-note slot="end">{{ s.quantity }}</ion-note>
+      </ion-item>
+    </ion-list>
+
+    <ion-list [inset]="true" *ngIf="product.codes?.length">
+      <ion-list-header>Códigos asociados</ion-list-header>
+      <ion-item *ngFor="let c of product.codes">
+        <ion-label>{{ c.value }}</ion-label>
+        <ion-note slot="end">{{ c.kind }}</ion-note>
+      </ion-item>
+    </ion-list>
+
+    <div class="ion-padding">
+      <ion-button expand="block" (click)="askMovement('ENTRY')">
+        <ion-icon slot="start" name="download-outline"></ion-icon> Registrar entrada
+      </ion-button>
+      <ion-button expand="block" color="secondary" (click)="askMovement('EXIT')">
+        <ion-icon slot="start" name="upload-outline"></ion-icon> Registrar salida
+      </ion-button>
+    </div>
+  </ng-container>
+</ion-content>

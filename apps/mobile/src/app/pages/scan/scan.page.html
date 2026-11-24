@@ -1,0 +1,71 @@
+<ion-header><ion-toolbar><ion-title>Escanear</ion-title></ion-toolbar></ion-header>
+<ion-content class="ion-padding">
+
+  <ion-button expand="block" size="large" (click)="startScan()" [disabled]="busy">
+    <ion-icon slot="start" name="scan-outline"></ion-icon>
+    Escanear código
+  </ion-button>
+
+  <ion-card *ngIf="errorMessage" color="danger">
+    <ion-card-content>{{ errorMessage }}</ion-card-content>
+  </ion-card>
+
+  <!-- Refacción -->
+  <ion-card *ngIf="result?.kind === 'PRODUCT' && result?.product">
+    <ion-card-header>
+      <ion-card-subtitle>Refacción</ion-card-subtitle>
+      <ion-card-title>{{ result?.product?.name }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>SKU: {{ result?.product?.sku }}</p>
+      <p>Marca: {{ result?.product?.brand || '—' }}</p>
+      <p style="font-size: 1.3em;"><strong>Existencias: {{ stockTotal(result?.product) }}</strong></p>
+      <ion-button expand="block" class="ion-margin-top" (click)="openProduct(result?.product?.id)">
+        Ver detalle y movimientos
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+    <!-- Motocicleta por VIN -->
+    <ion-card *ngIf="result?.kind === 'VEHICLE' && result?.vehicle as v" [color]="warrantyColor(result?.warranty)">
+      <ion-card-header>
+        <ion-card-subtitle>Motocicleta · VIN {{ v.vin }}</ion-card-subtitle>
+        <ion-card-title>{{ v.brand }} {{ v.model }} {{ v.year }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Color: {{ v.color || '—' }}</p>
+        <p>Estado: {{ vehicleStatusLabel(v.status) }}</p>
+        <p>Unidades del modelo en inventario: {{ v.modelStock ?? 0 }}</p>
+        <p><strong>Garantía: {{ warrantyLabel(result?.warranty) }}</strong></p>
+        <p *ngIf="result?.warranty?.daysRemaining != null" class="hint">
+          Vence en {{ result!.warranty!.daysRemaining }} día(s)
+        </p>
+        <p class="hint" *ngIf="result?.warranty?.status === 'EXPIRED'">
+          Aviso: la garantía de esta unidad está vencida.
+        </p>
+      </ion-card-content>
+    </ion-card>
+
+  <!-- Código no registrado -->
+  <ion-card *ngIf="result?.kind === 'UNKNOWN'">
+    <ion-card-header><ion-card-title>Código no registrado</ion-card-title></ion-card-header>
+    <ion-card-content>
+      Este código no corresponde a una refacción ni a un VIN registrado. No se crea ningún producto
+      ni unidad; el código queda en el servidor para su clasificación.
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Captura manual -->
+  <ion-list [inset]="true">
+    <ion-list-header>Captura manual</ion-list-header>
+    <ion-item>
+      <ion-label position="floating">Código o VIN</ion-label>
+      <ion-input [(ngModel)]="manualCode" autocapitalize="characters" (keyup.enter)="submitManual()"></ion-input>
+    </ion-item>
+    <div class="ion-padding">
+      <ion-button expand="block" fill="outline" (click)="submitManual()" [disabled]="busy || !manualCode.trim()">
+        Buscar código
+      </ion-button>
+    </div>
+  </ion-list>
+</ion-content>

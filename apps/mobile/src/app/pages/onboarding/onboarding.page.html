@@ -1,0 +1,108 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Acceso del dispositivo</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goSettings()">
+        <ion-icon slot="icon-only" name="server-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+
+  <ion-card *ngIf="session.lastNotice" color="warning">
+    <ion-card-content>{{ session.lastNotice }}</ion-card-content>
+  </ion-card>
+
+  <!-- 1) Sin solicitud: formulario (MOB-04) -->
+  <ng-container *ngIf="session.state === 'new'">
+    <p>Esta instalación aún no tiene acceso al servidor. Envía una solicitud; un administrador la aprobará o rechazará desde la aplicación web.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <ion-item class="ion-margin-top">
+        <ion-label position="floating">Nombre del dispositivo *</ion-label>
+        <ion-input formControlName="deviceName" placeholder="Ej. Bodega — Moto G"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="floating">Responsable *</ion-label>
+        <ion-input formControlName="responsibleName" placeholder="Quién usa este teléfono"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="floating">Nota (opcional)</ion-label>
+        <ion-textarea formControlName="note" rows="2"></ion-textarea>
+      </ion-item>
+
+      <!-- Foto obligatoria -->
+      <div class="ion-margin-top">
+        <ion-button fill="outline" (click)="pickPhoto('camera')" type="button">
+          <ion-icon slot="start" name="camera-outline"></ion-icon>
+          Tomar foto
+        </ion-button>
+        <ion-button fill="outline" (click)="pickPhoto('gallery')" type="button">
+          <ion-icon slot="start" name="images-outline"></ion-icon>
+          Elegir de galería
+        </ion-button>
+
+        <div *ngIf="photoPreview" class="ion-margin-top">
+          <img [src]="photoPreview" class="photo-preview" alt="Foto de la solicitud" />
+          <p class="hint">✓ Foto adjuntada</p>
+        </div>
+        <p *ngIf="!photoPreview" class="hint">La fotografía es obligatoria para solicitar acceso.</p>
+      </div>
+
+      <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="form.invalid || submitting">
+        <ion-icon slot="start" name="send-outline"></ion-icon>
+        {{ submitting ? 'Enviando…' : 'Enviar solicitud' }}
+      </ion-button>
+    </form>
+  </ng-container>
+
+  <!-- 2) Pendiente (MOB-05) -->
+  <ng-container *ngIf="session.state === 'pending'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Solicitud enviada</ion-card-subtitle>
+        <ion-card-title>Esperando aprobación</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Un administrador debe aprobar la solicitud desde la web.</p>
+        <p class="hint" *ngIf="requestId">ID de solicitud: {{ requestId }}</p>
+        <ion-spinner *ngIf="checking" name="crescent"></ion-spinner>
+        <ion-button expand="block" class="ion-margin-top" (click)="checkStatus(false)" [disabled]="checking">
+          Consultar estado ahora
+        </ion-button>
+        <p class="hint">Se consulta automáticamente cada {{ pollSeconds }} segundos mientras esta pantalla esté abierta.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="session.deliveredButMissing" color="warning">
+      <ion-card-content>
+        La solicitud fue aprobada y la credencial ya se entregó antes, pero no está en este teléfono.
+        Solicita acceso de nuevo (el administrador puede revocar el dispositivo anterior).
+        <ion-button expand="block" class="ion-margin-top" color="warning" (click)="newRequest()">Solicitar de nuevo</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+
+  <!-- 3) Rechazada -->
+  <ng-container *ngIf="session.state === 'rejected'">
+    <ion-card color="danger">
+      <ion-card-header><ion-card-title>Solicitud rechazada</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <p *ngIf="session.rejectionReason">Motivo: {{ session.rejectionReason }}</p>
+        <ion-button expand="block" class="ion-margin-top" (click)="newRequest()">Enviar otra solicitud</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+
+  <!-- 4) Credencial expirada (MOB-06) -->
+  <ng-container *ngIf="session.state === 'expired'">
+    <ion-card color="warning">
+      <ion-card-header><ion-card-title>Credencial expirada</ion-card-title></ion-card-header>
+      <ion-card-content>
+        La credencial de este dispositivo venció. Envía una solicitud nueva para recuperar el acceso.
+        <ion-button expand="block" class="ion-margin-top" color="warning" (click)="newRequest()">Solicitar acceso</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>
