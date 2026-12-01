@@ -5,11 +5,15 @@ import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import express from 'express';
+import { requestLogger } from './common/middleware/request-logger.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // API-15: Seguridad con Helmet
+  // Log de cada petición con su X-Request-Id (permite seguir una llamada de Soporte en ambos servicios).
+  app.use(requestLogger);
+
   app.use(helmet());
 
   app.use(express.json({ limit: '2mb' }));

@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
+import { randomBytes } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
@@ -20,7 +21,71 @@ export class SeedService implements OnModuleInit {
     await this.ensureVehiclesExist();
     await this.ensureVehicleModelsExist();
     await this.ensureBusinessRulesExist();
+    await this.ensureSupportDeviceExists();
     this.logger.log('Semilla de demostración verificada/completada');
+  }
+
+  /**
+   * Dispositivo de servicio del backend de Soporte (INVENTORY-CONTRACT.md §2), para el arranque con docker compose.
+   * Solo actúa si SUPPORT_DEVICE_CREDENTIAL está definida: en los entornos que no la definen no cambia nada.
+   * Scopes del contrato; nunca CUSTOMER_DATA_READ.
+   */
+  private async ensureSupportDeviceExists() {
+    const credential = this.config.get<string>('SUPPORT_DEVICE_CREDENTIAL');
+    if (!credential) return;
+    if (credential.length < 24) {
+      this.logger.warn('SUPPORT_DEVICE_CREDENTIAL debe tener al menos 24 caracteres; no se crea el dispositivo.');
+      return;
+    }
+
+    const installationId = 'support-backend';
+    const scopes = ['VEHICLE_READ', 'PRODUCT_READ', 'WARRANTY_READ', 'VEHICLE_MODEL_READ'];
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 90);
+
+    const existing = await this.prisma.device.findUnique({ where: { installationId } });
+    if (existing) {
+      if (existing.status === 'ACTIVE' && (await argon2.verify(existing.credentialHash, credential))) return;
+      await this.prisma.device.update({
+        where: { installationId },
+        data: { credentialHash: await argon2.hash(credential), credentialExpiresAt: expiresAt, status: 'ACTIVE', scopes, revokedAt: null, revokedById: null },
+      });
+      this.logger.log('Dispositivo support-backend actualizado con la credencial de SUPPORT_DEVICE_CREDENTIAL');
+      return;
+    }
+
+    const superadmin = await this.prisma.user.findFirst({ where: { role: 'SUPERADMIN' } });
+    if (!superadmin) return;
+
+    await this.prisma.$transaction(async (tx) => {
+      const request = await tx.deviceRequest.create({
+        data: {
+          installationId,
+          deviceName: 'support-backend',
+          responsibleName: 'Backend de Soporte (OmniDesk)',
+          note: 'Creado por la semilla (SUPPORT_DEVICE_CREDENTIAL)',
+          requestSecretHash: await argon2.hash(randomBytes(32).toString('hex')),
+          status: 'APPROVED',
+          credentialDelivered: true,
+          resolvedAt: new Date(),
+          resolvedById: superadmin.id,
+        },
+      });
+      await tx.device.create({
+        data: {
+          installationId,
+          name: 'support-backend',
+          responsibleName: 'Backend de Soporte (OmniDesk)',
+          scopes,
+          status: 'ACTIVE',
+          credentialHash: await argon2.hash(credential),
+          credentialExpiresAt: expiresAt,
+          approvedById: superadmin.id,
+          requestId: request.id,
+        },
+      });
+    });
+    this.logger.log('Dispositivo support-backend creado (scopes del contrato)');
   }
 
   private async ensureSuperadminExists() {
