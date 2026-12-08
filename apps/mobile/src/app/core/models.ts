@@ -33,6 +33,7 @@ export interface RequestStatusResponse {
   expiresAt?: string;
   scopes?: string[];
   rejectionReason?: string | null;
+  reason?: string | null;        // nombre con el que la API lo envía hoy
 }
 
 export interface ProductCode {

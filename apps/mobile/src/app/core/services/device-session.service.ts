@@ -111,7 +111,7 @@ export class DeviceSessionService {
       }
 
       if (response.status === 'REJECTED') {
-        this.rejectionReason = response.rejectionReason ?? null;
+        this.rejectionReason = response.reason ?? response.rejectionReason ?? null;
         this.setState('rejected');
         return 'REJECTED';
       }

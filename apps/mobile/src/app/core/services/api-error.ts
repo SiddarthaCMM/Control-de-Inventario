@@ -37,6 +37,14 @@ export function toApiError(err: unknown): ApiError {
         requestId: data.requestId,
       };
     }
+    if (status === 0 && (anyErr as { code?: string }).code === 'ECONNABORTED') {
+      return {
+        isApiError: true,
+        status: 0,
+        code: 'TIMEOUT',
+        message: 'El servidor tardó demasiado en responder',
+      };
+    }
     if (status === 0) {
       return {
         isApiError: true,
@@ -78,6 +86,8 @@ const MESSAGES: Record<string, string> = {
   NETWORK_ERROR:
     'Sin conexión con el servidor. Verifica la URL, que la API esté activa y tu red.',
   INTERNAL_ERROR: 'Error interno del servidor. Inténtalo más tarde.',
+  TIMEOUT:
+    'El servidor tardó en responder (puede estar despertando). Intenta de nuevo en unos segundos.',
 };
 
 export function apiErrorMessage(err: unknown): string {

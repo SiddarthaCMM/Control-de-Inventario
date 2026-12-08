@@ -6,6 +6,7 @@ import { AlertsService } from '../alerts/alerts.service';
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
 import * as Multer from 'multer';
+import { DEVICE_SCOPES } from './device-scopes';
 
 @Injectable()
 export class DevicesService {
@@ -123,23 +124,7 @@ export class DevicesService {
     if (!request) throw new NotFoundException('Solicitud no encontrada');
     if (request.status !== 'PENDING') throw new ConflictException('La solicitud ya fue procesada');
 
-    const allowedScopes = [
-      'SCAN',
-      'PRODUCT_READ',
-      'HISTORY_READ',
-      'VEHICLE_READ',
-      'WARRANTY_READ',
-      'CUSTOMER_DATA_READ',
-      'VEHICLE_MODEL_READ',
-      'WARRANTY_CLAIM',
-      'MOVEMENT_ENTRY',
-      'MOVEMENT_EXIT',
-      'MOVEMENT_TRANSFER',
-      // Contrato v2.0: altas desde el backend de Soporte.
-      'VEHICLE_CREATE',
-      'VEHICLE_SALE',
-      'PRODUCT_CREATE',
-    ];
+    const allowedScopes = DEVICE_SCOPES;
 
     if (dto.decision === 'APPROVE') {
       const requestedScopes = dto.scopes ?? [];

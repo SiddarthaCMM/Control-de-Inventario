@@ -19,10 +19,12 @@ export class ApiClientService {
   ) {
     this.http = axios.create({
       baseURL: environment.apiUrl,
-      timeout: 20000,
+      timeout: environment.requestTimeoutMs,
     });
 
     this.ready = this.loadBaseUrlOverride();
+    // Despierta la API en cuanto abre la app, para que la primera acción del usuario no espere.
+    void this.ready.then(() => this.warmUp());
 
     this.http.interceptors.request.use(async (config) => {
       const credential = await this.storage.getCredential();
@@ -54,6 +56,11 @@ export class ApiClientService {
       this.http.defaults.baseURL = environment.apiUrl;
       await this.storage.clearApiUrlOverride();
     }
+  }
+
+  /** GET /health sin esperar el resultado: solo para que Render arranque el servicio. */
+  warmUp(): void {
+    this.http.get('/health').catch(() => undefined);
   }
 
   private async loadBaseUrlOverride(): Promise<void> {

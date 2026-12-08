@@ -2,7 +2,6 @@ import { Controller, Post, Body, Get, Param, Query, UseGuards, UseInterceptors, 
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import type { Response } from 'express';
-import * as argon2 from 'argon2'; 
 import { DevicesService } from './devices.service';
 import { CreateDeviceRequestDto } from './dto/create-device-request.dto';
 import { ApproveDeviceDto } from './dto/approve-device.dto';
@@ -10,6 +9,8 @@ import { Public } from '../auth/public.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Throttle } from '@nestjs/throttler';
+import { RequireScopes } from '../auth/scopes.decorator';
+import { DEVICE_SCOPES } from './device-scopes';
 
 
 @ApiTags('Devices')
@@ -118,24 +119,14 @@ export class DevicesController {
   }
 
   @Post('credential/renew')
+  // Cualquier dispositivo activo puede renovar: el guard ya validó la credencial
+  // (y que no esté vencida ni revocada) y dejó el id en req.user.
+  @RequireScopes(...DEVICE_SCOPES)
   @ApiOperation({ summary: 'Renovar credencial (Dispositivo)' })
   async renewCredential(@Req() req: any) {
-    // El dispositivo envía su credencial vieja en el header Authorization: Device <credential>
-    const authHeader = req.headers['authorization'];
-    if (!authHeader || !authHeader.startsWith('Device ')) throw new UnauthorizedException('Falta credencial');
-    const oldCredential = authHeader.split(' ')[1];
-    
-    // Buscamos el dispositivo por el hash (esto es lento sin un índice, pero para el reto sirve)
-    // En producción, el guard del dispositivo resolvería el ID y lo pasaría aquí.
-    const devices = await this.service.findAllDevices({ limit: 1000 });
-    let deviceId: string | null = null;
-    for (const d of devices.data) {
-      const matches = await argon2.verify(d.credentialHash, oldCredential);
-      if (matches) { deviceId = d.id; break; }
-    }
-    if (!deviceId) throw new UnauthorizedException('Credencial inválida');
-
-    return this.service.renewCredential(deviceId, oldCredential);
+    if (req.user?.type !== 'DEVICE') throw new UnauthorizedException('Solo un dispositivo puede renovar su credencial');
+    const oldCredential = String(req.headers['authorization']).split(' ')[1];
+    return this.service.renewCredential(req.user.id, oldCredential);
   }
 
   @Patch(':id/revoke')

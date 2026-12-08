@@ -58,16 +58,19 @@ export class UnifiedAuthGuard implements CanActivate {
         }
       }
 
-      if (!device) throw new UnauthorizedException('Credencial inválida o dispositivo revocado');
+      // Códigos estables: la app móvil los usa para volver a pedir acceso o renovar.
+      if (!device) {
+        throw new UnauthorizedException({ code: 'DEVICE_REVOKED', message: 'Credencial inválida o dispositivo revocado' });
+      }
 
       if (device.credentialExpiresAt < new Date()) {
-        throw new UnauthorizedException('La credencial ha expirado');
+        throw new UnauthorizedException({ code: 'CREDENTIAL_EXPIRED', message: 'La credencial ha expirado' });
       }
 
       // Verificar si tiene el alcance necesario
       const hasScope = requiredScopes.some(scope => device.scopes.includes(scope));
       if (!hasScope) {
-        throw new ForbiddenException('El dispositivo no tiene los permisos necesarios');
+        throw new ForbiddenException({ code: 'FORBIDDEN', message: 'El dispositivo no tiene los permisos necesarios' });
       }
 
       // Actualizar lastSeenAt (máximo una vez por minuto para no saturar la BD)
