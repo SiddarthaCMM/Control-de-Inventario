@@ -1,0 +1,53 @@
+# Compila el APK de la app móvil (Scanner Inventario) en la nube.
+# Descárgalo desde la pestaña Actions → la ejecución → "Artifacts".
+name: App móvil (APK)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['apps/mobile/**', '.github/workflows/mobile-apk.yml']
+  pull_request:
+    paths: ['apps/mobile/**', '.github/workflows/mobile-apk.yml']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web (producción → API de Render)
+        run: npx ng build --configuration production
+
+      - name: Copiar a Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: apps/mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scanner-inventario-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

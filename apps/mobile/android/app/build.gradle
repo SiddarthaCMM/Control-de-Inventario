@@ -4,7 +4,7 @@ android {
     namespace = "io.ionic.starter"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.ionic.starter"
+        applicationId "com.omnidesk.scannerinventario"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -17,7 +17,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Permite probar contra una API local por http (IP de la red).
+            manifestPlaceholders = [usesCleartextTraffic: "true"]
+        }
         release {
+            // Producción: solo https.
+            manifestPlaceholders = [usesCleartextTraffic: "false"]
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

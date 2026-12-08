@@ -26,7 +26,7 @@ export class InventoryApiService {
     productId: string;
     type: 'ENTRY' | 'EXIT';
     quantity: number;
-    note?: string;
+    reason?: string; // la API rechaza campos que no conoce: se llama reason, no note
   }): Promise<Movement> {
     return this.api.post<Movement>('/movements', input, {
       headers: { 'Idempotency-Key': uuid() },
@@ -49,9 +49,7 @@ export class InventoryApiService {
   }
 
   openWarrantyClaim(vehicleId: string, input: {
-    description: string;
-    customerName?: string;
-    customerPhone?: string;
+    description: string; // la API solo acepta la descripción (mínimo 10 caracteres)
   }): Promise<unknown> {
     return this.api.post(`/vehicles/${vehicleId}/warranty/claims`, input, {
       headers: { 'Idempotency-Key': uuid() },
