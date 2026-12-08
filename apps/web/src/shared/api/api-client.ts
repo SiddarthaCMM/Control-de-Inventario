@@ -4,7 +4,7 @@ import { useAuthStore } from '@/features/auth/authStore';
 // Configuración base de Axios usando variables de entorno
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  timeout: 15000,
+  timeout: 60000, // Render (plan gratuito) tarda ~40 s en despertar la API
   withCredentials: true, // MUY IMPORTANTE: permite enviar/recibir cookies (refresh_token)
   headers: {
     'Content-Type': 'application/json',
