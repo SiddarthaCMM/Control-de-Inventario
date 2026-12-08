@@ -3,6 +3,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { CategoriesService } from './categories.service';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { RequireScopes } from '../auth/scopes.decorator';
 
 @ApiTags('Categories')
 @ApiBearerAuth()
@@ -11,6 +12,7 @@ export class CategoriesController {
   constructor(private readonly service: CategoriesService) {}
 
   @Get()
+  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Listar categorías' })
   findAll() {
     return this.service.findAll();

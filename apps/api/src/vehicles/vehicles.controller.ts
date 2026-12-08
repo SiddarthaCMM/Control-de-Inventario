@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Query, Patch, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Query, Req, UseGuards, ForbiddenException } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { VehiclesService } from './vehicles.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
@@ -9,6 +9,14 @@ import { RequireScopes } from '../auth/scopes.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ProductsService } from '../products/products.service';
 import { TransferVehicleDto } from './dto/transfer-vehicle.dto';
+import { ChangeOwnerDto } from './dto/change-owner.dto';
+
+/** Un dispositivo solo pasa el guard con UNO de los scopes de la ruta; aquí se exige uno concreto. */
+function assertDeviceScope(user: any, scope: string) {
+  if (user?.type === 'DEVICE' && !user.scopes?.includes(scope)) {
+    throw new ForbiddenException('El dispositivo no tiene los permisos necesarios');
+  }
+}
 
 @ApiTags('Vehicles')
 @ApiBearerAuth()
@@ -22,9 +30,11 @@ export class VehiclesController {
 
   @Post()
   @Roles('ADMIN', 'SUPERADMIN')
+  @RequireScopes('VEHICLE_CREATE')
   @UseGuards(RolesGuard)
-  @ApiOperation({ summary: 'Registrar motocicleta (Admin)' })
+  @ApiOperation({ summary: 'Registrar motocicleta, opcionalmente ya vendida y con dueño (Admin o VEHICLE_CREATE)' })
   create(@Body() dto: CreateVehicleDto, @Req() req: any) {
+    if (dto.sale) assertDeviceScope(req.user, 'VEHICLE_SALE');
     return this.service.create(dto, { id: req.user.id, type: req.user.type });
   }
 
@@ -69,10 +79,29 @@ export class VehiclesController {
     return this.service.findOne(id, req.user);
   }
 
+  @Get(':id/owners')
+  @Roles('ADMIN', 'SUPERADMIN')
+  @RequireScopes('CUSTOMER_DATA_READ')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Historial de dueños (Admin o CUSTOMER_DATA_READ)' })
+  findOwners(@Param('id') id: string) {
+    return this.service.findOwners(id);
+  }
+
+  @Post(':id/owner')
+  @Roles('ADMIN', 'SUPERADMIN')
+  @RequireScopes('VEHICLE_SALE')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Cambiar el dueño de una moto vendida (Admin o VEHICLE_SALE)' })
+  changeOwner(@Param('id') id: string, @Body() dto: ChangeOwnerDto, @Req() req: any) {
+    return this.service.changeOwner(id, dto, { id: req.user.id, type: req.user.type });
+  }
+
   @Post(':id/sale')
   @Roles('ADMIN', 'SUPERADMIN')
+  @RequireScopes('VEHICLE_SALE')
   @UseGuards(RolesGuard)
-  @ApiOperation({ summary: 'Registrar venta de motocicleta (Admin)' })
+  @ApiOperation({ summary: 'Registrar venta de motocicleta (Admin o VEHICLE_SALE)' })
   sale(@Param('id') id: string, @Body() dto: SaleVehicleDto, @Req() req: any) {
     return this.service.sale(id, dto, { id: req.user.id, type: req.user.type });
   }
