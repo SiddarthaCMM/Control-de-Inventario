@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, ValidateNested } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsUUID, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
-class CodeDto {
+export class CodeDto {
   @IsString()
   value!: string;
 
@@ -42,6 +42,11 @@ export class CreateProductDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiProperty({ required: false, description: 'Proveedor (contrato v2.0)' })
+  @IsOptional()
+  @IsUUID()
+  supplierId?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()

@@ -5,6 +5,7 @@ import { CreateLocationDto } from './dto/create-location.dto';
 import { UpdateLocationDto } from './dto/update-location.dto';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { RequireScopes } from '../auth/scopes.decorator';
 
 @ApiTags('Locations')
 @ApiBearerAuth()
@@ -13,6 +14,7 @@ export class LocationsController {
   constructor(private readonly service: LocationsService) {}
 
   @Get()
+  @RequireScopes('PRODUCT_READ')
   @ApiOperation({ summary: 'Listar ubicaciones' })
   findAll() {
     return this.service.findAll();

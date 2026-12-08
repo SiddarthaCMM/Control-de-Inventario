@@ -1,7 +1,8 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { ProductIntakeDto } from './dto/product-intake.dto';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
@@ -15,6 +16,7 @@ export class ProductsService {
     const codes = dto.codes.map(c => c.value);
     const existingCode = await this.prisma.productCode.findFirst({ where: { value: { in: codes } } });
     if (existingCode) throw new ConflictException('Uno de los códigos ya existe');
+    if (dto.supplierId) await this.assertActiveSupplier(dto.supplierId);
 
     return this.prisma.product.create({
       data: {
@@ -31,6 +33,104 @@ export class ProductsService {
       },
       include: { codes: true, category: true },
     });
+  }
+
+  /**
+   * Alta de una refacción en un solo paso (contrato v2.0). Todo o nada: si falla la compatibilidad
+   * o la existencia inicial, no queda una refacción a medias.
+   */
+  async intake(dto: ProductIntakeDto, actor: { id: string; type: string }) {
+    const { modelIds = [], initialStock, reason, codes: inputCodes, ...product } = dto;
+    const sku = product.sku.trim();
+    if (!sku) throw new BadRequestException('El SKU es obligatorio');
+
+    const codes = (inputCodes?.length ? inputCodes : [{ value: sku, isPrimary: true }])
+      .map((c) => ({ ...c, value: c.value.trim() }));
+    const values = codes.map((c) => c.value);
+    if (new Set(values).size !== values.length) throw new BadRequestException('Hay códigos repetidos');
+
+    // Validaciones con mensajes claros (sin ellas, Prisma respondería con un 500).
+    if (await this.prisma.product.findUnique({ where: { sku } })) throw new ConflictException('El SKU ya existe');
+    if (await this.prisma.productCode.findFirst({ where: { value: { in: values } } })) {
+      throw new ConflictException('Uno de los códigos ya existe');
+    }
+    if (await this.prisma.vehicleUnit.findFirst({ where: { vin: { in: values.map((v) => v.toUpperCase()) } } })) {
+      throw new ConflictException('Un código no puede coincidir con el VIN de una motocicleta');
+    }
+    if (!(await this.prisma.productCategory.findUnique({ where: { id: product.categoryId } }))) {
+      throw new BadRequestException('La categoría no existe');
+    }
+    if (product.supplierId) await this.assertActiveSupplier(product.supplierId);
+
+    const uniqueModelIds = [...new Set(modelIds)];
+    if (uniqueModelIds.length) {
+      const found = await this.prisma.vehicleModel.count({ where: { id: { in: uniqueModelIds } } });
+      if (found !== uniqueModelIds.length) throw new BadRequestException('Uno de los modelos compatibles no existe');
+    }
+
+    const quantity = initialStock?.quantity ?? 0;
+    const location = initialStock?.locationId
+      ? await this.prisma.location.findUnique({ where: { id: initialStock.locationId } })
+      : await this.prisma.location.findFirst({ where: { code: 'MAIN' } });
+    if (quantity > 0 && !location) throw new BadRequestException('La ubicación no existe');
+
+    const productId = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          ...product,
+          sku,
+          cost: product.cost ?? null,
+          price: product.price ?? null,
+          codes: {
+            create: codes.map((c, i) => ({
+              value: c.value,
+              format: c.format,
+              // Sin indicación explícita, el primer código es el principal.
+              kind: (c.isPrimary ?? i === 0) ? 'PRIMARY' : 'ALTERNATE',
+            })),
+          },
+          compatibleModels: uniqueModelIds.length
+            ? { create: uniqueModelIds.map((modelId) => ({ modelId })) }
+            : undefined,
+        },
+      });
+
+      if (quantity > 0 && location) {
+        await tx.stockLevel.create({ data: { productId: created.id, locationId: location.id, quantity } });
+        await tx.movement.create({
+          data: {
+            productId: created.id,
+            locationId: location.id,
+            type: 'ENTRY',
+            quantity,
+            reason: reason?.trim() || 'Alta inicial de la refacción',
+            stockBefore: 0,
+            stockAfter: quantity,
+            actorType: actor.type,
+            actorId: actor.id,
+          },
+        });
+      }
+
+      return created.id;
+    });
+
+    const created = await this.prisma.product.findUnique({
+      where: { id: productId },
+      include: {
+        codes: true,
+        category: true,
+        supplier: true,
+        stock: { include: { location: { select: { id: true, name: true, code: true } } } },
+        compatibleModels: { include: { model: true } },
+      },
+    });
+    return created!;
+  }
+
+  private async assertActiveSupplier(supplierId: string) {
+    const supplier = await this.prisma.supplier.findUnique({ where: { id: supplierId } });
+    if (!supplier || supplier.status !== 'ACTIVE') throw new BadRequestException('El proveedor no existe o está inactivo');
   }
 
   async findAll(params: { q?: string; categoryId?: string; status?: string; page?: number; limit?: number }) {
@@ -67,7 +167,7 @@ export class ProductsService {
   async findOne(id: string) {
     const product = await this.prisma.product.findUnique({
       where: { id },
-      include: { codes: true, category: true, stock: { include: { location: { select: { name: true, code: true } } } } }
+      include: { codes: true, category: true, supplier: true, stock: { include: { location: { select: { name: true, code: true } } } } }
     });
     if (!product) throw new NotFoundException('Producto no encontrado');
     return product;

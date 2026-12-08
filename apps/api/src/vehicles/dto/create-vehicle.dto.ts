@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsInt, IsOptional, Matches, Min, Max } from 'class-validator';
+import { IsString, IsInt, IsOptional, Matches, Min, Max, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { SaleVehicleDto } from './sale-vehicle.dto';
 
 export class CreateVehicleDto {
   @ApiProperty({ example: '3MZRF00A9N0000001', description: '17 caracteres alfanuméricos, sin I, O ni Q' })
@@ -25,4 +27,14 @@ export class CreateVehicleDto {
   @IsOptional()
   @IsString()
   color?: string;
+
+  @ApiProperty({
+    required: false,
+    type: SaleVehicleDto,
+    description: 'Si viene, la moto se registra ya vendida y con su dueño, en la misma transacción',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SaleVehicleDto)
+  sale?: SaleVehicleDto;
 }

@@ -28,7 +28,7 @@ export class SeedService implements OnModuleInit {
   /**
    * Dispositivo de servicio del backend de Soporte (INVENTORY-CONTRACT.md §2), para el arranque con docker compose.
    * Solo actúa si SUPPORT_DEVICE_CREDENTIAL está definida: en los entornos que no la definen no cambia nada.
-   * Scopes del contrato; nunca CUSTOMER_DATA_READ.
+   * Scopes del contrato v2.0: lectura, altas de motos/dueños/refacciones y datos del dueño.
    */
   private async ensureSupportDeviceExists() {
     const credential = this.config.get<string>('SUPPORT_DEVICE_CREDENTIAL');
@@ -39,13 +39,33 @@ export class SeedService implements OnModuleInit {
     }
 
     const installationId = 'support-backend';
-    const scopes = ['VEHICLE_READ', 'PRODUCT_READ', 'WARRANTY_READ', 'VEHICLE_MODEL_READ'];
+    const scopes = [
+      'VEHICLE_READ',
+      'PRODUCT_READ',
+      'WARRANTY_READ',
+      'VEHICLE_MODEL_READ',
+      'VEHICLE_CREATE',
+      'VEHICLE_SALE',
+      'PRODUCT_CREATE',
+      'CUSTOMER_DATA_READ',
+    ];
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 90);
 
     const existing = await this.prisma.device.findUnique({ where: { installationId } });
     if (existing) {
-      if (existing.status === 'ACTIVE' && (await argon2.verify(existing.credentialHash, credential))) return;
+      if (existing.status === 'ACTIVE' && (await argon2.verify(existing.credentialHash, credential))) {
+        // Credencial vigente: solo se agregan los scopes que falten (no se quitan los que haya dado un admin).
+        const missing = scopes.filter((scope) => !existing.scopes.includes(scope));
+        if (missing.length) {
+          await this.prisma.device.update({
+            where: { installationId },
+            data: { scopes: [...existing.scopes, ...missing] },
+          });
+          this.logger.log(`Dispositivo support-backend: scopes agregados (${missing.join(', ')})`);
+        }
+        return;
+      }
       await this.prisma.device.update({
         where: { installationId },
         data: { credentialHash: await argon2.hash(credential), credentialExpiresAt: expiresAt, status: 'ACTIVE', scopes, revokedAt: null, revokedById: null },

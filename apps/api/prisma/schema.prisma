@@ -72,15 +72,34 @@ model Product {
   cost           Decimal? @db.Decimal(10, 2)
   price          Decimal? @db.Decimal(10, 2)
   warrantyMonths Int?
+  supplierId     String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   category ProductCategory @relation(fields: [categoryId], references: [id])
+  supplier Supplier?       @relation(fields: [supplierId], references: [id])
   codes    ProductCode[]
   compatibleModels ProductCompatibility[]
 
   @@index([categoryId])
+  @@index([supplierId])
   @@map("products")
+}
+
+// Proveedor de refacciones (contrato v2.0).
+model Supplier {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  contactName String?
+  phone       String?
+  email       String?
+  status      String   @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+
+  @@map("suppliers")
 }
 
 model ProductCode {
@@ -212,8 +231,10 @@ model VehicleUnit {
   warrantyStartDate  DateTime?
   warrantyMonths     Int?
   coverage           String?
+  // Copia del dueño actual (compatibilidad con lectores anteriores); la fuente es customerId/ownerships.
   customerName       String?
   customerPhone      String?
+  customerId         String?
   warrantyVoidReason String?
   
   // Nueva relación con el catálogo de modelos
@@ -223,12 +244,55 @@ model VehicleUnit {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  location  Location       @relation(fields: [locationId], references: [id])
-  events    VehicleEvent[]
-  claims    WarrantyClaim[]
+  location   Location           @relation(fields: [locationId], references: [id])
+  customer   Customer?          @relation(fields: [customerId], references: [id])
+  events     VehicleEvent[]
+  claims     WarrantyClaim[]
+  ownerships VehicleOwnership[]
 
   @@index([brand, model])
+  @@index([customerId])
   @@map("vehicle_units")
+}
+
+// Cliente (dueño de motocicletas). Dato sensible: solo con CUSTOMER_DATA_READ o ADMIN.
+model Customer {
+  id         String   @id @default(uuid())
+  name       String
+  phone      String?
+  email      String?
+  address    String?
+  city       String?
+  state      String?
+  postalCode String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  vehicles   VehicleUnit[]
+  ownerships VehicleOwnership[]
+
+  @@index([phone])
+  @@map("customers")
+}
+
+// Historial de dueños de una motocicleta. endedAt = null es el dueño actual.
+model VehicleOwnership {
+  id         String    @id @default(uuid())
+  unitId     String
+  customerId String
+  source     String    @default("SALE") // SALE, OWNER_CHANGE, MIGRATION
+  startedAt  DateTime  @default(now())
+  endedAt    DateTime?
+  actorType  String    @default("USER")
+  actorId    String?
+  createdAt  DateTime  @default(now())
+
+  unit     VehicleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  customer Customer    @relation(fields: [customerId], references: [id])
+
+  @@index([unitId, startedAt])
+  @@index([customerId])
+  @@map("vehicle_ownerships")
 }
 
 model VehicleEvent {

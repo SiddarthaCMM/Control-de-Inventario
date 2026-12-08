@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Query, UseGuards, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Query, Req, UseGuards, Put } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery} from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -8,6 +8,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { MovementsService } from '../movements/movements.service';
 import { RequireScopes } from '../auth/scopes.decorator';
 import { SetCompatibilityDto } from './dto/set-compatibility.dto';
+import { ProductIntakeDto } from './dto/product-intake.dto';
 
 @ApiTags('Products')
 @ApiBearerAuth()
@@ -20,10 +21,22 @@ export class ProductsController {
 
   @Post()
   @Roles('ADMIN', 'SUPERADMIN')
+  @RequireScopes('PRODUCT_CREATE')
   @UseGuards(RolesGuard)
-  @ApiOperation({ summary: 'Crear producto (Admin)' })
+  @ApiOperation({ summary: 'Crear producto (Admin o PRODUCT_CREATE)' })
   create(@Body() dto: CreateProductDto) {
     return this.service.create(dto);
+  }
+
+  @Post('intake')
+  @Roles('ADMIN', 'SUPERADMIN')
+  @RequireScopes('PRODUCT_CREATE')
+  @UseGuards(RolesGuard)
+  @ApiOperation({
+    summary: 'Alta de refacción en un paso: producto, proveedor, compatibilidad y existencia inicial (Admin o PRODUCT_CREATE)',
+  })
+  intake(@Body() dto: ProductIntakeDto, @Req() req: any) {
+    return this.service.intake(dto, { id: req.user.id, type: req.user.type });
   }
 
   @Get()
@@ -91,8 +104,9 @@ export class ProductsController {
 
   @Put(':id/compatibility')
   @Roles('ADMIN', 'SUPERADMIN')
+  @RequireScopes('PRODUCT_CREATE')
   @UseGuards(RolesGuard)
-  @ApiOperation({ summary: 'Asignar modelos compatibles (Admin)' })
+  @ApiOperation({ summary: 'Asignar modelos compatibles (Admin o PRODUCT_CREATE)' })
   setCompatibility(@Param('id') id: string, @Body() dto: SetCompatibilityDto) {
     return this.service.setCompatibility(id, dto.modelIds);
   }

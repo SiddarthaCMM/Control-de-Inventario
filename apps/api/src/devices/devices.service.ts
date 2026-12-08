@@ -135,6 +135,10 @@ export class DevicesService {
       'MOVEMENT_ENTRY',
       'MOVEMENT_EXIT',
       'MOVEMENT_TRANSFER',
+      // Contrato v2.0: altas desde el backend de Soporte.
+      'VEHICLE_CREATE',
+      'VEHICLE_SALE',
+      'PRODUCT_CREATE',
     ];
 
     if (dto.decision === 'APPROVE') {
